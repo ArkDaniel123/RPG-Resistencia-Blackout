@@ -539,17 +539,17 @@ button.tag{font:inherit;cursor:pointer}
 .irow .desc{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.45;color:#bccab8;margin-top:6px;white-space:pre-line}
 .irow .desc.none{color:var(--dim);font-style:italic}
 .nwrap{display:grid;gap:22px;max-width:720px;margin:0 auto}
-.clip{background:var(--paper);color:var(--paperink);border:1px solid #9a927a;padding:20px 22px 16px;box-shadow:0 10px 26px rgba(0,0,0,.45)}
-.clip .csrc{display:flex;justify-content:space-between;align-items:baseline;gap:14px;border-bottom:2px solid var(--paperink);padding-bottom:7px;font:12px var(--mono);letter-spacing:.13em;text-transform:uppercase}
-.clip .csrc time{opacity:.72;white-space:nowrap}
-.clip h3{font-family:var(--display);font-weight:700;font-size:clamp(21px,3.2vw,29px);line-height:1.1;margin:15px 0 11px}
-.clip .ctx{font-size:15.5px;line-height:1.62;white-space:pre-wrap;word-break:break-word}
-.clip img.cpic{width:100%;display:block;margin:15px 0 0;border:1px solid #9a927a}
-.clip .cfoot{margin-top:14px;border-top:1px solid #9a927a;padding-top:8px;font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;opacity:.6}
-.clip.draft{box-shadow:0 0 0 2px var(--amber),0 10px 26px rgba(0,0,0,.45)}
+.nclip{background:var(--paper);color:var(--paperink);border:1px solid #9a927a;padding:20px 22px 16px;box-shadow:0 10px 26px rgba(0,0,0,.45)}
+.nclip .csrc{display:flex;justify-content:space-between;align-items:baseline;gap:14px;border-bottom:2px solid var(--paperink);padding-bottom:7px;font:12px var(--mono);letter-spacing:.13em;text-transform:uppercase}
+.nclip .csrc time{opacity:.72;white-space:nowrap}
+.nclip h3{font-family:var(--display);font-weight:700;font-size:clamp(21px,3.2vw,29px);line-height:1.1;margin:15px 0 11px}
+.nclip .ctx{font-size:15.5px;line-height:1.62;white-space:pre-wrap;word-break:break-word}
+.nclip img.cpic{width:100%;display:block;margin:15px 0 0;border:1px solid #9a927a}
+.nclip .cfoot{margin-top:14px;border-top:1px solid #9a927a;padding-top:8px;font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;opacity:.6}
+.nclip.draft{box-shadow:0 0 0 2px var(--amber),0 10px 26px rgba(0,0,0,.45)}
 .cwrap{display:block}
 .nacts{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
-@media(max-width:620px){.clip{padding:16px 16px 13px}.clip .csrc{display:grid;gap:3px}.clip .csrc time{text-align:left}}
+@media(max-width:620px){.nclip{padding:16px 16px 13px}.nclip .csrc{display:grid;gap:3px}.nclip .csrc time{text-align:left}}
 .ndtag{display:inline-block;font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;background:var(--amber);color:#17180f;padding:2px 8px;margin-bottom:10px}
 .nup{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .chk{display:flex;align-items:center;gap:11px;font-size:15px;border:1px solid var(--line);background:rgba(7,12,8,.6);padding:11px 13px;cursor:pointer}
@@ -1835,7 +1835,7 @@ function newsNew(){var v=newsSeen();return newsPub().filter(function(x){return x
 function nw(id){return (S.news||[]).filter(function(x){return x.id===id})[0]||null}
 function clipCard(x,admin){
   var novo=!admin&&x.ts>newsSeen();
-  var h='<article class="clip'+(admin&&!x.pub?' draft':'')+'">';
+  var h='<article class="nclip'+(admin&&!x.pub?' draft':'')+'">';
   if(admin&&!x.pub)h+='<span class="ndtag">Rascunho · o jogador não vê</span>';
   else if(novo)h+='<span class="ndtag">Nova</span>';
   h+='<div class="csrc"><span>'+esc(x.source||'Fonte não identificada')+'</span><time>'+esc(x.dateline||'')+'</time></div>';
