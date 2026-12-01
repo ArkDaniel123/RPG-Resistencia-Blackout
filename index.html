@@ -538,6 +538,39 @@ button.tag{font:inherit;cursor:pointer}
 .irow .thumb img{display:block;width:100%;height:100%;object-fit:cover}
 .irow .desc{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.45;color:#bccab8;margin-top:6px;white-space:pre-line}
 .irow .desc.none{color:var(--dim);font-style:italic}
+.abans{display:flex;gap:12px;align-items:stretch;min-height:440px;overflow-x:auto;padding-bottom:6px}
+.aban{display:flex;flex:0 0 94px;min-width:94px;transition:flex-basis .32s cubic-bezier(.22,.7,.3,1),min-width .32s cubic-bezier(.22,.7,.3,1);position:relative}
+.aban.open{flex:1 1 620px;min-width:min(620px,78vw)}
+.abtab{flex:0 0 94px;width:94px;border:0;cursor:pointer;padding:18px 0 46px;background:linear-gradient(176deg,#15241a,#0a120d);border-top:3px solid var(--line2);color:var(--txt);display:flex;flex-direction:column;align-items:center;gap:16px;clip-path:polygon(0 0,100% 0,100% calc(100% - 30px),50% 100%,0 calc(100% - 30px));transition:background .2s,transform .2s}
+.aban:not(.open) .abtab:hover{transform:translateY(-5px)}
+.abtab:focus-visible{outline:2px solid var(--green);outline-offset:-4px}
+.aban.open .abtab{background:linear-gradient(176deg,#1d3324,#0c1710);border-top-color:var(--green)}
+.aban.st-done .abtab{border-top-color:var(--green)}
+.aban.st-now .abtab{border-top-color:var(--amber)}
+.aban.st-lock .abtab{background:linear-gradient(176deg,#141414,#0a0a0a);border-top-color:#3a3a3a;color:var(--dim)}
+.abtab .anum{font:700 13px var(--mono);letter-spacing:.14em;color:var(--dim)}
+.aban.st-now .abtab .anum{color:var(--amber)}
+.abtab .atit{writing-mode:vertical-rl;text-orientation:mixed;font-family:var(--display);font-size:20px;letter-spacing:.02em;line-height:1.1;flex:1;display:flex;align-items:center;text-align:center}
+.abtab .ast{writing-mode:vertical-rl;font:11px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+.abody{flex:1;min-width:0;overflow:auto;background:rgba(6,10,7,.95);border:1px solid var(--line);border-left:0;padding:20px 22px}
+.aban:not(.open) .abody{display:none}
+.abody h3{font-family:var(--display);font-size:clamp(21px,2.8vw,28px);line-height:1.12;margin:0 0 4px}
+.abody .adate{font:12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--amber);margin-bottom:14px}
+.abody .atx{font-size:15.5px;line-height:1.64;white-space:pre-wrap}
+.abody .anote{margin-top:16px;border:1px solid var(--line2);background:rgba(0,0,0,.35);padding:12px 14px}
+.abody .anote .ah{font:11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:7px}
+.aseal{flex:0 0 94px;min-width:94px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:repeating-linear-gradient(135deg,#101010 0 6px,#141414 6px 12px);border-top:3px solid #3a3a3a;color:#5c5c5c;clip-path:polygon(0 0,100% 0,100% calc(100% - 30px),50% 100%,0 calc(100% - 30px));padding:18px 0 46px}
+.aseal .sl{writing-mode:vertical-rl;font:11px var(--mono);letter-spacing:.2em;text-transform:uppercase}
+@media(max-width:760px){
+ .abans{display:grid;gap:10px;min-height:0;overflow:visible}
+ .aban,.aban.open{flex:none;min-width:0;display:block}
+ .abtab{width:100%;flex:none;flex-direction:row;justify-content:flex-start;gap:12px;padding:13px 15px 26px;clip-path:polygon(0 0,100% 0,100% calc(100% - 16px),50% 100%,0 calc(100% - 16px))}
+ .abtab .atit,.abtab .ast{writing-mode:horizontal-tb;flex:none;font-size:17px;text-align:left}
+ .abtab .ast{margin-left:auto;font-size:10px}
+ .abody{border-left:1px solid var(--line);border-top:0;padding:16px}
+ .aseal{width:100%;flex:none;flex-direction:row;justify-content:center;padding:13px 15px 26px;clip-path:polygon(0 0,100% 0,100% calc(100% - 16px),50% 100%,0 calc(100% - 16px))}
+ .aseal .sl{writing-mode:horizontal-tb}
+}
 .nwrap{display:grid;gap:22px;max-width:720px;margin:0 auto}
 .nclip{background:var(--paper);color:var(--paperink);border:1px solid #9a927a;padding:20px 22px 16px;box-shadow:0 10px 26px rgba(0,0,0,.45)}
 .nclip .csrc{display:flex;justify-content:space-between;align-items:baseline;gap:14px;border-bottom:2px solid var(--paperink);padding-bottom:7px;font:12px var(--mono);letter-spacing:.13em;text-transform:uppercase}
@@ -838,6 +871,9 @@ var UI={
   mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
   map:'<path d="M9 4L3 7v13l6-3 6 3 6-3V4l-6 3z"/><path d="M9 4v13M15 7v13"/>',
+  atos:'<path d="M6 3h12v15l-6-4-6 4z"/><path d="M9.5 8.5h5"/>',
+  lock:'<rect x="5" y="10.5" width="14" height="9.5" rx="1.5"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   news:'<path d="M4 5h13v14H4z"/><path d="M17 9h3v8.2A1.8 1.8 0 0 1 14.2 18"/><path d="M7 9h7M7 12.3h7M7 15.6h4"/>',
   clip:'<path d="M20 11l-8 8a5 5 0 0 1-7-7l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7L9.6 16.8a1.7 1.7 0 0 1-2.4-2.4L14 7.6"/>',
   menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
@@ -909,8 +945,8 @@ function hudHtml(){
 function pagehead(eb,title,sub,right){return '<div class="pagehead"><div><div class="eb">'+esc(eb)+'</div><h1>'+esc(title)+'</h1>'+(sub?'<p>'+sub+'</p>':'')+'</div>'+(right||'')+'</div>'}
 function box(icon,title,right,body){return '<section class="panel"><div class="strip"><span>'+ic(icon)+esc(title)+'</span><span class="r">'+(right||'')+'</span></div><div class="pb stack">'+body+'</div></section>'}
 function navBtn(act,id,label,icon,sel,count){return '<button class="nav" data-act="'+act+'" data-id="'+id+'"'+(sel?' aria-current="page"':'')+'>'+ic(icon)+'<span>'+label+'</span>'+(count?'<span class="dot">'+count+'</span>':'')+'</button>'}
-var TABL={ficha:'Ficha',mochila:'Mochila',registros:'Registros',diario:'Diário',mensagens:'Mensagens',trofeus:'Troféus',mapa:'Mapa',noticias:'Notícias'};
-var ADML={jogadores:'Operadores',cofre:'Cofre do Mestre',chat:'Mensagens',trofeus:'Troféus',registro:'Registro',mapa:'Mapa',noticias:'Notícias'};
+var TABL={ficha:'Ficha',mochila:'Mochila',registros:'Registros',diario:'Diário',mensagens:'Mensagens',trofeus:'Troféus',mapa:'Mapa',noticias:'Notícias',atos:'Atos'};
+var ADML={jogadores:'Operadores',cofre:'Cofre do Mestre',chat:'Mensagens',trofeus:'Troféus',registro:'Registro',mapa:'Mapa',noticias:'Notícias',atos:'Atos'};
 function camp(){var tot=Math.max(1,Number(S.meta.tot)||1),cur=Math.max(0,Math.min(tot,Number(S.meta.ses)||0));return {tot:tot,cur:cur,pct:Math.round(cur/tot*100),left:tot-cur}}
 function campBar(){var c=camp();
   return '<div class="camp"><div class="cl"><span>Campanha</span><b>'+c.pct+'%</b></div>'+
@@ -975,6 +1011,8 @@ S.players.forEach(function(q){if(!q.trof)q.trof=[]});
 if(!S.meta.tot)S.meta.tot=24;
 if(S.meta.ses===undefined||S.meta.ses===null)S.meta.ses=1;
 if(!S.news)S.news=[];
+if(!S.acts)S.acts=[];
+if(!S.anotes)S.anotes={};
 if(!S.mnotes)S.mnotes={};
 function load(){try{var r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch(e){return null}}
 function mnote(id){
@@ -985,7 +1023,7 @@ function mnote(id){
 function save(){if(SB)return sbPush();try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){toast('A memória do navegador encheu. Remova algumas imagens.');return false}}
 /* ================== BANCO COMPARTILHADO (SUPABASE) ================== */
 var SUPA_URL='https://ncuncnmibtobfdxpiere.supabase.co',SUPA_KEY='sb_publishable_PeDL5HAZk_LatlDKi1EruA_Cs4H18ff';
-var SB=null,SBREADY=false,SBBUSY=false,pullT=null,SHADOW={players:{},items:{},letters:{},notes:{},news:{},mi:{},ml:{},meta:'',trof:'',mn:{}};
+var SB=null,SBREADY=false,SBBUSY=false,pullT=null,SHADOW={players:{},items:{},letters:{},notes:{},news:{},acts:{},mi:{},ml:{},meta:'',trof:'',mn:{},an:{}};
 
 function sbStart(){
   try{
@@ -1019,6 +1057,8 @@ function toItem(r){return {id:r.id,owner:r.owner||'vault',origin:r.origin||'mest
 function fromItem(x){return {id:x.id,owner:(x.owner==='vault'||!x.owner)?null:x.owner,origin:x.origin||'mestre',by_name:x.by||'',name:x.name,kind:x.kind,cat:x.cat,icon:x.icon,stage:+x.stage||1,rumor:x.rumor||'',partial:x.partial||'',full_text:x.full||'',img:x.img||null,doc:x.doc||null,locks:x.locks||[]}}
 function toLetter(r){return {id:r.id,to:r.to_player,dir:r.dir||'out',from:r.from_name||'',kind:'secreta',title:r.title||'',body:r.body||'',img:r.img||null,att:r.att||null,read:!!r.read,ts:Number(r.ts)||0}}
 function fromLetter(l){return {id:l.id,to_player:l.to,dir:l.dir||'out',from_name:l.from||'',title:l.title||'',body:l.body||'',img:l.img||null,att:l.att||null,read:!!l.read,ts:l.ts||Date.now()}}
+function toAct(r){return {id:r.id,ord:Number(r.ord)||0,code:r.code||'',title:r.title||'',dateline:r.dateline||'',body:r.body||'',state:r.state||'locked',ts:Number(r.ts)||0}}
+function fromAct(a){return {id:a.id,ord:a.ord||0,code:a.code||'',title:a.title||'',dateline:a.dateline||'',body:a.body||'',state:a.state||'locked',ts:a.ts||Date.now()}}
 function toNews(r){return {id:r.id,title:r.title||'',source:r.source||'',dateline:r.dateline||'',body:r.body||'',img:r.img||null,pub:!!r.pub,ts:Number(r.ts)||0}}
 function fromNews(n){return {id:n.id,title:n.title||'',source:n.source||'',dateline:n.dateline||'',body:n.body||'',img:n.img||null,pub:!!n.pub,ts:n.ts||Date.now()}}
 function toNote(r){return {id:r.id,owner:r.owner,title:r.title||'',body:r.body||'',img:r.img||null,ts:Number(r.ts)||0}}
@@ -1029,7 +1069,8 @@ var SBT={
   items:{t:'items',to:toItem,from:fromItem},
   letters:{t:'letters',to:toLetter,from:fromLetter},
   notes:{t:'notes',to:toNote,from:fromNote},
-  news:{t:'news',to:toNews,from:fromNews}
+  news:{t:'news',to:toNews,from:fromNews},
+  acts:{t:'acts',to:toAct,from:fromAct}
 };
 
 /* ---- puxar tudo ---- */
@@ -1046,7 +1087,9 @@ function sbPull(cb){
     SB.from('mural_links').select('*'),
     SB.from('logs').select('*').order('ts',{ascending:false}).limit(200),
     SB.from('news').select('*'),
-    SB.from('master_notes').select('*')
+    SB.from('master_notes').select('*'),
+    SB.from('acts').select('*'),
+    SB.from('act_notes').select('*')
   ]).then(function(r){
     function rows(x){return (x&&x.data)||[]}
     S.players=rows(r[0]).map(toPlayer).sort(function(a,b){return a.name.localeCompare(b.name)});
@@ -1059,18 +1102,21 @@ function sbPull(cb){
     S.log=rows(r[7]).map(function(x){return {id:'g'+x.id,text:x.txt,ts:Number(x.ts)||0}});
     S.news=rows(r[8]).map(toNews).sort(function(a,b){return b.ts-a.ts});
     S.mnotes={};rows(r[9]).forEach(function(x){S.mnotes[x.id]=x.body||''});
+    S.acts=rows(r[10]).map(toAct).sort(function(a,b){return a.ord-b.ord});
+    S.anotes={};rows(r[11]).forEach(function(x){S.anotes[x.id]=x.body||''});
     sbShadow();
     SBBUSY=false;
     if(cb)cb();else{render();mPaint()}
   },function(e){SBBUSY=false;toast(sbErr(e));if(cb)cb()});
 }
 function sbShadow(){
-  ['players','items','letters','notes','news'].forEach(function(k){
+  ['players','items','letters','notes','news','acts'].forEach(function(k){
     SHADOW[k]={};(S[k]||[]).forEach(function(o){SHADOW[k][o.id]=JSON.stringify(o)});
   });
   SHADOW.mi={};Object.keys(MB.it).forEach(function(id){SHADOW.mi[id]=JSON.stringify(MB.it[id])});
   SHADOW.ml={};Object.keys(MB.ln).forEach(function(id){SHADOW.ml[id]=JSON.stringify(MB.ln[id])});
   SHADOW.mn={};Object.keys(S.mnotes||{}).forEach(function(id){SHADOW.mn[id]=String(S.mnotes[id]||'')});
+  SHADOW.an={};Object.keys(S.anotes||{}).forEach(function(id){SHADOW.an[id]=String(S.anotes[id]||'')});
   SHADOW.meta=JSON.stringify(S.meta);SHADOW.trof=JSON.stringify(S.trof||[]);
 }
 
@@ -1096,6 +1142,10 @@ function sbPush(){
   Object.keys(S.mnotes||{}).forEach(function(id){
     var v=String(S.mnotes[id]||'');
     if(SHADOW.mn[id]!==v){SHADOW.mn[id]=v;SB.from('master_notes').upsert({id:id,body:v,ts:Date.now()}).then(function(r){if(r&&r.error)toast(sbErr(r.error))})}
+  });
+  Object.keys(S.anotes||{}).forEach(function(id){
+    var v=String(S.anotes[id]||'');
+    if(SHADOW.an[id]!==v){SHADOW.an[id]=v;SB.from('act_notes').upsert({id:id,body:v,ts:Date.now()}).then(function(r){if(r&&r.error)toast(sbErr(r.error))})}
   });
   var tj=JSON.stringify(S.trof||[]);
   if(SHADOW.trof!==tj){SHADOW.trof=tj;SB.from('app_state').upsert({k:'trof',v:S.trof||[]}).then(function(){})}
@@ -1572,7 +1622,7 @@ function playerScreen(pid){
   var bag=V.items.filter(function(x){return x.kind!=='registro'}),recs=V.items.filter(function(x){return x.kind==='registro'});
   if(ui.tab==='mensagens')markRead(pid,'out');
   var unread=V.letters.filter(function(l){return dirOf(l)==='out'&&!l.read}).length;
-  var nav=navBtn('tab','ficha','Ficha','id',ui.tab==='ficha')+navBtn('tab','mochila','Mochila','bag',ui.tab==='mochila')+navBtn('tab','registros','Registros','file',ui.tab==='registros')+navBtn('tab','diario','Diário','book',ui.tab==='diario')+navBtn('tab','mensagens','Mensagens','mail',ui.tab==='mensagens',unread)+navBtn('tab','trofeus','Troféus','star',ui.tab==='trofeus')+navBtn('tab','mapa','Mapa','map',ui.tab==='mapa')+navBtn('tab','noticias','Notícias','news',ui.tab==='noticias',newsNew());
+  var nav=navBtn('tab','ficha','Ficha','id',ui.tab==='ficha')+navBtn('tab','mochila','Mochila','bag',ui.tab==='mochila')+navBtn('tab','registros','Registros','file',ui.tab==='registros')+navBtn('tab','diario','Diário','book',ui.tab==='diario')+navBtn('tab','mensagens','Mensagens','mail',ui.tab==='mensagens',unread)+navBtn('tab','trofeus','Troféus','star',ui.tab==='trofeus')+navBtn('tab','mapa','Mapa','map',ui.tab==='mapa')+navBtn('tab','noticias','Notícias','news',ui.tab==='noticias',newsNew())+navBtn('tab','atos','Atos','atos',ui.tab==='atos');
   var eb='// Operador · '+m.name+' · OP-'+m.num;
   var h='';
   if(ui.viewAs)h+='<div class="banner"><span>Modo Mestre: você está vendo como <strong>'+esc(m.name)+'</strong>.</span><button class="btn sm" data-act="exit-view">Voltar ao painel</button></div>';
@@ -1605,22 +1655,24 @@ function playerScreen(pid){
   }else if(ui.tab==='noticias'){
     newsMark();
     h+=newsView();
+  }else if(ui.tab==='atos'){
+    h+=atosView();
   }else{
     h+='<div class="ph-chat">'+pagehead(eb,'Mensagens','Conversa direta com o Mestre. Só vocês dois leem isto.','')+'</div>';
     h+='<div class="chat solo open"><div class="pane"><div class="chead"><button class="btn sm backb" data-act="tab" data-id="ficha">'+ic('out')+'<span class="lbl2">Voltar</span></button><div class="gr"><strong>Mestre</strong><div class="small muted">Canal direto · só vocês dois leem</div></div></div>'+chatPanel(pid,false)+'</div></div>';
   }
-  return layout(nav,h,ui.tab==='mapa'?'wide':true,'',TABL[ui.tab]);
+  return layout(nav,h,(ui.tab==='mapa'||ui.tab==='atos')?'wide':true,'',TABL[ui.tab]);
 }
 
 function adminScreen(){
   if(ui.adm==='chat'){if(!ui.chat||!pl(ui.chat))ui.chat=S.players.length?S.players[0].id:null;if(ui.chat)markRead(ui.chat,'in')}
   var unIn=S.letters.filter(function(l){return dirOf(l)==='in'&&!l.read}).length;
-  var nav=navBtn('adm','jogadores','Operadores','people',ui.adm==='jogadores')+navBtn('adm','cofre','Cofre do Mestre','vault',ui.adm==='cofre')+navBtn('adm','chat','Mensagens','mail',ui.adm==='chat',unIn)+navBtn('adm','trofeus','Troféus','star',ui.adm==='trofeus')+navBtn('adm','registro','Registro','log',ui.adm==='registro')+navBtn('adm','mapa','Mapa','map',ui.adm==='mapa')+navBtn('adm','noticias','Notícias','news',ui.adm==='noticias');
+  var nav=navBtn('adm','jogadores','Operadores','people',ui.adm==='jogadores')+navBtn('adm','cofre','Cofre do Mestre','vault',ui.adm==='cofre')+navBtn('adm','chat','Mensagens','mail',ui.adm==='chat',unIn)+navBtn('adm','trofeus','Troféus','star',ui.adm==='trofeus')+navBtn('adm','registro','Registro','log',ui.adm==='registro')+navBtn('adm','mapa','Mapa','map',ui.adm==='mapa')+navBtn('adm','noticias','Notícias','news',ui.adm==='noticias')+navBtn('adm','atos','Atos','atos',ui.adm==='atos');
   var c=camp();
   var dt='<div class="metaset"><div class="datebox"><label class="lbl" for="gdate">Linha do tempo da campanha</label><div class="row" style="flex-wrap:nowrap"><input class="in" id="gdate" data-meta="date" value="'+esc(S.meta.date)+'" style="width:160px"><span class="calic">'+ic('cal')+'</span></div></div>'+
     '<div class="datebox"><label class="lbl" for="ses">Sessão de hoje</label><div class="row" style="flex-wrap:nowrap;align-items:center;gap:8px"><input class="in" id="ses" type="number" min="0" max="999" data-meta="ses" value="'+c.cur+'" style="width:76px"><span class="small muted">de</span><input class="in" id="tot" type="number" min="1" max="999" data-meta="tot" value="'+c.tot+'" style="width:76px"></div></div></div>';
-  var h=(ui.adm==='mapa'||ui.adm==='noticias')?'':'<div class="ph-chat">'+pagehead('// Acesso total','Painel do Mestre','Você vê tudo. Nenhum jogador vê o que é de outro jogador ou o que é seu.',dt)+'</div>';
-  h+=ui.adm==='jogadores'?admPlayers():ui.adm==='cofre'?admVault():ui.adm==='chat'?admChat():ui.adm==='trofeus'?admTrof():ui.adm==='mapa'?muralView():ui.adm==='noticias'?admNews():admLog();
+  var h=(ui.adm==='mapa'||ui.adm==='noticias'||ui.adm==='atos')?'':'<div class="ph-chat">'+pagehead('// Acesso total','Painel do Mestre','Você vê tudo. Nenhum jogador vê o que é de outro jogador ou o que é seu.',dt)+'</div>';
+  h+=ui.adm==='jogadores'?admPlayers():ui.adm==='cofre'?admVault():ui.adm==='chat'?admChat():ui.adm==='trofeus'?admTrof():ui.adm==='mapa'?muralView():ui.adm==='noticias'?admNews():ui.adm==='atos'?admAtos():admLog();
   return layout(nav,h,ui.adm==='mapa'?'wide':false,campBar(),ADML[ui.adm]);
 }
 function itemRow(x,extra){
@@ -1830,6 +1882,71 @@ function itemForm(item,ownerId){
 }
 
 
+
+
+/* ---------- atos ---------- */
+var ROM=['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+function atoLab(a){return a.state==='done'?'Concluído':a.state==='now'?'Em curso':'Selado'}
+function atoCls(a){return a.state==='done'?'st-done':a.state==='now'?'st-now':'st-lock'}
+function atosOrd(){return (S.acts||[]).slice().sort(function(a,b){return a.ord-b.ord})}
+function atosVis(){return atosOrd().filter(function(a){return a.state!=='locked'})}
+function ato(id){return (S.acts||[]).filter(function(x){return x.id===id})[0]||null}
+function anote(id){return String((S.anotes||{})[id]||'')}
+function actBan(a,i,admin){
+  var open=ui.ato===a.id;
+  var h='<article class="aban '+atoCls(a)+(open?' open':'')+'">';
+  h+='<button type="button" class="abtab" data-act="ato-open" data-id="'+a.id+'" aria-expanded="'+(open?'true':'false')+'">'+
+     '<span class="anum">'+(ROM[i+1]||i+1)+'</span>'+
+     '<span class="atit">'+esc(a.code||a.title||'Ato')+'</span>'+
+     '<span class="ast">'+atoLab(a)+'</span></button>';
+  h+='<div class="abody">';
+  h+='<h3>'+esc(a.title||a.code||'Ato')+'</h3>';
+  if(a.dateline)h+='<div class="adate">'+esc(a.dateline)+'</div>';
+  if(String(a.body||'').trim())h+='<div class="atx">'+esc(a.body)+'</div>';
+  if(admin){
+    h+='<div class="anote"><div class="ah">Anotações do Mestre — só você lê</div>'+
+       '<textarea class="in" rows="4" data-anote="'+a.id+'" aria-label="Anotações do Mestre sobre este ato">'+esc(anote(a.id))+'</textarea></div>';
+    h+='<div class="nacts">'+
+      '<button class="btn sm" data-act="ato-edit" data-id="'+a.id+'">'+ic('edit')+'Editar</button>'+
+      (a.state!=='locked'?'<button class="btn sm" data-act="ato-st" data-id="'+a.id+'" data-v="locked">'+ic('lock')+'Selar</button>':'')+
+      (a.state!=='now'?'<button class="btn sm primary" data-act="ato-st" data-id="'+a.id+'" data-v="now">'+ic('star')+'Em curso</button>':'')+
+      (a.state!=='done'?'<button class="btn sm" data-act="ato-st" data-id="'+a.id+'" data-v="done">'+ic('check')+'Concluído</button>':'')+
+      '<button class="btn sm danger" data-act="ato-del" data-id="'+a.id+'">'+ic('trash')+'Excluir</button></div>';
+  }
+  return h+'</div></article>';
+}
+function atoSeal(){
+  return '<div class="aseal" aria-label="Atos ainda selados"><span class="sl">Ainda selado</span></div>';
+}
+function atosView(){
+  var l=atosVis();
+  var h=pagehead('// Linha do tempo da campanha','Atos','Onde a história já passou e onde ela está agora. O que ainda não aconteceu continua lacrado.','');
+  if(!l.length)return h+'<div class="empty-note">Nenhum ato aberto ainda. O Mestre abre o primeiro quando a campanha começar.</div>';
+  h+='<div class="abans">'+l.map(function(a,i){return actBan(a,i,false)}).join('')+atoSeal()+'</div>';
+  return h;
+}
+function admAtos(){
+  var l=atosOrd(),ab=l.filter(function(a){return a.state!=='locked'}).length;
+  var h=box('atos','Atos',' <span class="cap">'+ab+' aberto'+(ab===1?'':'s')+' · '+(l.length-ab)+' selado'+(l.length-ab===1?'':'s')+'</span><button class="btn sm primary" data-act="ato-new">'+ic('plus')+'Novo ato</button>',
+    '<div class="small muted">O jogador só recebe os atos que não estão selados — os selados nem saem do banco. Suas anotações nunca saem.</div>');
+  h+='<div class="abans" style="margin-top:18px">'+(l.length?l.map(function(a,i){return actBan(a,i,true)}).join(''):'')+'</div>';
+  if(!l.length)h+='<div class="empty-note">Nenhum ato ainda.</div>';
+  h+=box('edit','Anotações gerais do Mestre','<span class="cap">fora da linha do tempo</span>',
+    '<div class="field"><label for="ageral">O que está acontecendo no mundo, entre os atos. Nenhum jogador lê isto.</label>'+
+    '<textarea class="in" id="ageral" rows="10" data-anote="geral">'+esc(anote('geral'))+'</textarea></div>');
+  return h;
+}
+function atoForm(a){
+  var v=a||{code:'',title:'',dateline:'',body:'',ord:(atosOrd().length?atosOrd()[atosOrd().length-1].ord+1:1),state:'locked'};
+  var b='<form class="stack" data-form="ato" data-id="'+(a?a.id:'')+'">'+
+    '<div class="two">'+field('code','Nome curto',inp('code',v.code,'placeholder="Prólogo" maxlength="40"'),'É o que aparece escrito de pé no banner.')+
+    field('ord','Posição',inp('ord',v.ord,'type="number" min="1" max="99"'),'Define a ordem na linha do tempo.')+'</div>'+
+    field('title','Título completo',inp('title',v.title,'placeholder="Nada Além de Cobaias" maxlength="160"'))+
+    field('dateline','Data no universo',inp('dateline',v.dateline,'placeholder="2005 · 10 MAR · 17h" maxlength="60"'))+
+    field('body','O que acontece','<textarea class="in" id="body" name="body" rows="7" maxlength="8000">'+esc(v.body)+'</textarea>','Isto o jogador lê quando o ato deixa de estar selado.')+
+    field('state','Situação',sel('state',[['locked','Selado — o jogador não recebe'],['now','Em curso'],['done','Concluído']],v.state));
+  setModal(modalWrap(a?'Editar ato':'Novo ato',b+'<div class="err" id="m-err" role="alert"></div><button class="btn primary" type="submit">Salvar</button></form>'));
+}
 
 /* ---------- notícias ---------- */
 var NSEEN='bo_news_seen';
@@ -2335,12 +2452,12 @@ document.addEventListener('click',function(e){
   if(a==='close'){setModal(null);return}
   if(a==='pick'){ui.pick=id;ui.err='';render();return}
   if(a==='back'){ui.pick=null;ui.err='';render();return}
-  if(a==='logout'){if(SB)sbSignOut();ui.showIntro=false;ui.signup=false;ui.user=null;ui.pick=null;ui.viewAs=null;ui.tab='ficha';MB.sel=null;MB.mode=null;ui.draft='';ui.att=null;render();return}
+  if(a==='logout'){if(SB)sbSignOut();ui.showIntro=false;ui.signup=false;ui.user=null;ui.pick=null;ui.viewAs=null;ui.tab='ficha';ui.ato=null;MB.sel=null;MB.mode=null;ui.draft='';ui.att=null;render();return}
   if(a==='menu'){ui.menu=!ui.menu;render();return}
   if(a==='feed'){ui.feedOpen=!ui.feedOpen;render();return}
-  if(a==='tab'){ui.tab=id;ui.menu=false;render();return}
+  if(a==='tab'){ui.tab=id;ui.menu=false;if(id!=='atos')ui.ato=null;render();return}
   if(a==='cat'){ui.cat=id;render();return}
-  if(a==='adm'){ui.adm=id;ui.menu=false;if(id!=='chat')ui.chatOpen=false;render();return}
+  if(a==='adm'){ui.adm=id;ui.menu=false;if(id!=='chat')ui.chatOpen=false;if(id!=='atos')ui.ato=null;render();return}
   if(a==='sel'){ui.sel=id;render();return}
   if(a==='view-as'){ui.viewAs=id;ui.introSkip=false;ui.tab='ficha';render();try{window.scrollTo(0,0)}catch(x){}return}
   if(a==='exit-view'){ui.viewAs=null;setModal(null);render();return}
@@ -2356,6 +2473,12 @@ document.addEventListener('click',function(e){
   }
   if(a==='doc-clear'){ui.pend.doc=null;var dp=document.getElementById('prev-doc');if(dp)dp.innerHTML='<span class="small muted">Nenhum arquivo escolhido.</span>';var fd2=document.getElementById('f-doc');if(fd2)fd2.value='';return}
   if(a==='doc-view'){var dv=it(id);if(dv&&dv.doc&&dv.doc.t)setModal(modalWrap(dv.name,'<div class="txtdoc"><div class="th"><strong>Ficha em texto</strong><span class="small muted">'+esc(dv.doc.n||'ficha.txt')+'</span><span class="sp2"><button class="btn sm" data-act="doc-copy" data-id="'+dv.id+'">Copiar</button><button class="btn sm" data-act="doc-dl" data-id="'+dv.id+'">Baixar</button></span></div><pre>'+esc(dv.doc.t)+'</pre></div>'));return}
+  if(a==='ato-open'){ui.ato=(ui.ato===id?null:id);render();return}
+  if(a==='ato-new'){atoForm(null);return}
+  if(a==='ato-edit'){var ae=ato(id);if(ae)atoForm(ae);return}
+  if(a==='ato-st'){var as_=ato(id);if(as_){as_.state=t.getAttribute('data-v')||'locked';as_.ts=Date.now();addLog('Ato "'+(as_.code||as_.title)+'" agora está: '+atoLab(as_)+'.');save();render();toast(as_.state==='locked'?'Selado. O jogador deixa de ver.':'Aberto para a mesa.')}return}
+  if(a==='ato-del'){var ad=ato(id);if(ad)setModal(modalWrap('Excluir ato','<div class="pb stack"><p>Apagar <strong>'+esc(ad.code||ad.title||'este ato')+'</strong> de vez? As suas anotações dele vão junto.</p><div class="row"><button class="btn danger" data-act="ato-del-ok" data-id="'+ad.id+'">'+ic('trash')+'Excluir</button><button class="btn" data-act="close">Cancelar</button></div></div>'));return}
+  if(a==='ato-del-ok'){var ak=ato(id);if(ak){S.acts=S.acts.filter(function(x){return x.id!==ak.id});delete S.anotes[ak.id];if(ui.ato===ak.id)ui.ato=null;addLog('Ato "'+(ak.code||ak.title)+'" excluído.');save();setModal(null);render();toast('Ato excluído.')}return}
   if(a==='news-new'){newsForm(null);return}
   if(a==='news-edit'){var ne=nw(id);if(ne)newsForm(ne);return}
   if(a==='news-pub'){var np=nw(id);if(np){np.pub=!np.pub;np.ts=Date.now();addLog('Notícia "'+np.title+'" '+(np.pub?'publicada.':'tirada do ar.'));save();render();toast(np.pub?'No ar para os jogadores.':'Tirada do ar.')}return}
@@ -2777,6 +2900,7 @@ document.addEventListener('pointerup',function(e){
 });
 document.addEventListener('focusout',function(e){
   var t=e.target;
+  if(t.matches&&t.matches('[data-anote]')){var anid=t.getAttribute('data-anote');if(anote(anid)!==t.value){S.anotes[anid]=t.value;save();toast('Anotação salva.')}}
   if(t.matches&&t.matches('[data-notes]')){var pnid=t.getAttribute('data-notes');if(pl(pnid)&&mnote(pnid)!==t.value){S.mnotes[pnid]=t.value;save();toast('Notas salvas.')}}
   if(t.matches&&t.matches('[data-meta="ses"],[data-meta="tot"]')){
     var mk=t.getAttribute('data-meta'),mv=Math.round(Number(t.value)||0);
@@ -2921,6 +3045,15 @@ document.addEventListener('submit',function(e){
     if(cur){Object.keys(vals2).forEach(function(k){cur[k]=vals2[k]});addLog('Item "'+cur.name+'" editado.')}
     else{var owner=f.getAttribute('data-owner')||'vault';var ni2={id:uid('i'),owner:owner,origin:'mestre'};Object.keys(vals2).forEach(function(k){ni2[k]=vals2[k]});S.items.push(ni2);addLog('Item "'+ni2.name+'" criado'+(owner==='vault'?' no cofre.':' para '+pl(owner).name+'.'))}
     if(save()){setModal(null);render();toast('Item salvo.')}return;
+  }
+  if(kind==='ato'){
+    var acod=String(fd.get('code')||'').trim(),atit=String(fd.get('title')||'').trim();
+    if(!acod){err('Dê um nome curto ao ato.');return}
+    var ca=id?ato(id):null;
+    var av={code:acod,title:atit||acod,dateline:String(fd.get('dateline')||'').trim(),body:String(fd.get('body')||''),ord:parseInt(fd.get('ord'),10)||1,state:String(fd.get('state')||'locked')};
+    if(ca){Object.keys(av).forEach(function(k){ca[k]=av[k]});ca.ts=Date.now();addLog('Ato "'+ca.code+'" editado.')}
+    else{var na={id:uid('a'),ts:Date.now()};Object.keys(av).forEach(function(k){na[k]=av[k]});S.acts.push(na);addLog('Ato "'+na.code+'" criado.')}
+    if(save()){setModal(null);render();toast('Ato salvo.')}return;
   }
   if(kind==='news'){
     var ntit=String(fd.get('title')||'').trim();
