@@ -571,6 +571,23 @@ button.tag{font:inherit;cursor:pointer}
  .aseal{width:100%;flex:none;flex-direction:row;justify-content:center;padding:13px 15px 26px;clip-path:polygon(0 0,100% 0,100% calc(100% - 16px),50% 100%,0 calc(100% - 16px))}
  .aseal .sl{writing-mode:horizontal-tb}
 }
+.ucard .fig{height:132px;object-fit:cover;border:1px solid var(--line);background:#070c08}
+.ucard .fig.noimg{display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;border-style:dashed;color:var(--dim);font:10px var(--mono);letter-spacing:.12em;text-transform:uppercase;line-height:1.5}
+.ucard.livre{border-color:rgba(116,192,76,.45)}
+.ucard.tomado{border-color:rgba(216,53,43,.5);background:linear-gradient(180deg,rgba(216,53,43,.09),rgba(0,0,0,.3))}
+.ucard .dl{font:10px var(--mono);letter-spacing:.14em;text-transform:uppercase;margin-top:4px}
+.ucard .dl.max{color:var(--red2)} .ucard .dl.dif{color:var(--amber)}
+.ucard .hold{font:11px var(--mono);color:var(--dim);margin-top:4px;min-height:14px}
+.ucard.tomado .hold{color:var(--red2)}
+.ubar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.ubar .bar{flex:1;min-width:150px;height:10px;background:#0a110b;border:1px solid var(--line2);overflow:hidden}
+.ubar .bar i{display:block;height:100%;background:linear-gradient(90deg,#6d1a1a,var(--red))}
+.ubar b{font:700 17px var(--display);color:var(--red2);letter-spacing:.05em}
+.udet{display:grid;gap:12px}
+.udet img{width:100%;max-height:300px;object-fit:contain;background:#070c08;border:1px solid var(--line2)}
+.udet dl{display:grid;grid-template-columns:120px 1fr;gap:7px 12px;margin:0}
+.udet dt{font:11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.udet dd{margin:0}
 .nwrap{display:grid;gap:22px;max-width:720px;margin:0 auto}
 .nclip{background:var(--paper);color:var(--paperink);border:1px solid #9a927a;padding:20px 22px 16px;box-shadow:0 10px 26px rgba(0,0,0,.45)}
 .nclip .csrc{display:flex;justify-content:space-between;align-items:baseline;gap:14px;border-bottom:2px solid var(--paperink);padding-bottom:7px;font:12px var(--mono);letter-spacing:.13em;text-transform:uppercase}
@@ -1012,6 +1029,7 @@ if(!S.meta.tot)S.meta.tot=24;
 if(S.meta.ses===undefined||S.meta.ses===null)S.meta.ses=1;
 if(!S.news)S.news=[];
 if(!S.acts)S.acts=[];
+if(!S.uniq)S.uniq=[];
 if(!S.anotes)S.anotes={};
 if(!S.mnotes)S.mnotes={};
 function load(){try{var r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch(e){return null}}
@@ -1023,7 +1041,7 @@ function mnote(id){
 function save(){if(SB)return sbPush();try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){toast('A memória do navegador encheu. Remova algumas imagens.');return false}}
 /* ================== BANCO COMPARTILHADO (SUPABASE) ================== */
 var SUPA_URL='https://ncuncnmibtobfdxpiere.supabase.co',SUPA_KEY='sb_publishable_PeDL5HAZk_LatlDKi1EruA_Cs4H18ff';
-var SB=null,SBREADY=false,SBBUSY=false,pullT=null,SHADOW={players:{},items:{},letters:{},notes:{},news:{},acts:{},mi:{},ml:{},meta:'',trof:'',mn:{},an:{}};
+var SB=null,SBREADY=false,SBBUSY=false,pullT=null,SHADOW={players:{},items:{},letters:{},notes:{},news:{},acts:{},uniq:{},mi:{},ml:{},meta:'',trof:'',mn:{},an:{}};
 
 function sbStart(){
   try{
@@ -1057,6 +1075,8 @@ function toItem(r){return {id:r.id,owner:r.owner||'vault',origin:r.origin||'mest
 function fromItem(x){return {id:x.id,owner:(x.owner==='vault'||!x.owner)?null:x.owner,origin:x.origin||'mestre',by_name:x.by||'',name:x.name,kind:x.kind,cat:x.cat,icon:x.icon,stage:+x.stage||1,rumor:x.rumor||'',partial:x.partial||'',full_text:x.full||'',img:x.img||null,doc:x.doc||null,locks:x.locks||[]}}
 function toLetter(r){return {id:r.id,to:r.to_player,dir:r.dir||'out',from:r.from_name||'',kind:'secreta',title:r.title||'',body:r.body||'',img:r.img||null,att:r.att||null,read:!!r.read,ts:Number(r.ts)||0}}
 function fromLetter(l){return {id:l.id,to_player:l.to,dir:l.dir||'out',from_name:l.from||'',title:l.title||'',body:l.body||'',img:l.img||null,att:l.att||null,read:!!l.read,ts:l.ts||Date.now()}}
+function toUniq(r){return {id:r.id,ord:Number(r.ord)||0,name:r.name||'',img:r.img||null,diff:r.diff||'maxima',descr:r.descr||'',effect:r.effect||'',loc:r.loc||'',bearer:r.bearer||'',holder:r.holder||'',ts:Number(r.ts)||0}}
+function fromUniq(u){return {id:u.id,ord:u.ord||0,name:u.name||'',img:u.img||null,diff:u.diff||'maxima',descr:u.descr||'',effect:u.effect||'',loc:u.loc||'',bearer:u.bearer||'',holder:u.holder||'',ts:u.ts||Date.now()}}
 function toAct(r){return {id:r.id,ord:Number(r.ord)||0,code:r.code||'',title:r.title||'',dateline:r.dateline||'',body:r.body||'',state:r.state||'locked',ts:Number(r.ts)||0}}
 function fromAct(a){return {id:a.id,ord:a.ord||0,code:a.code||'',title:a.title||'',dateline:a.dateline||'',body:a.body||'',state:a.state||'locked',ts:a.ts||Date.now()}}
 function toNews(r){return {id:r.id,title:r.title||'',source:r.source||'',dateline:r.dateline||'',body:r.body||'',img:r.img||null,pub:!!r.pub,ts:Number(r.ts)||0}}
@@ -1070,7 +1090,8 @@ var SBT={
   letters:{t:'letters',to:toLetter,from:fromLetter},
   notes:{t:'notes',to:toNote,from:fromNote},
   news:{t:'news',to:toNews,from:fromNews},
-  acts:{t:'acts',to:toAct,from:fromAct}
+  acts:{t:'acts',to:toAct,from:fromAct},
+  uniq:{t:'uniques',to:toUniq,from:fromUniq}
 };
 
 /* ---- puxar tudo ---- */
@@ -1089,7 +1110,8 @@ function sbPull(cb){
     SB.from('news').select('*'),
     SB.from('master_notes').select('*'),
     SB.from('acts').select('*'),
-    SB.from('act_notes').select('*')
+    SB.from('act_notes').select('*'),
+    SB.from('uniques').select('*')
   ]).then(function(r){
     function rows(x){return (x&&x.data)||[]}
     S.players=rows(r[0]).map(toPlayer).sort(function(a,b){return a.name.localeCompare(b.name)});
@@ -1104,13 +1126,14 @@ function sbPull(cb){
     S.mnotes={};rows(r[9]).forEach(function(x){S.mnotes[x.id]=x.body||''});
     S.acts=rows(r[10]).map(toAct).sort(function(a,b){return a.ord-b.ord});
     S.anotes={};rows(r[11]).forEach(function(x){S.anotes[x.id]=x.body||''});
+    S.uniq=rows(r[12]).map(toUniq).sort(function(a,b){return a.ord-b.ord});
     sbShadow();
     SBBUSY=false;
     if(cb)cb();else{render();mPaint()}
   },function(e){SBBUSY=false;toast(sbErr(e));if(cb)cb()});
 }
 function sbShadow(){
-  ['players','items','letters','notes','news','acts'].forEach(function(k){
+  ['players','items','letters','notes','news','acts','uniq'].forEach(function(k){
     SHADOW[k]={};(S[k]||[]).forEach(function(o){SHADOW[k][o.id]=JSON.stringify(o)});
   });
   SHADOW.mi={};Object.keys(MB.it).forEach(function(id){SHADOW.mi[id]=JSON.stringify(MB.it[id])});
@@ -1554,7 +1577,11 @@ function trofView(pid){
       '<span class="nm">'+esc(has?t.n:'Bloqueado')+'</span>'+
       '<span class="st">'+(has?'Conquistado':'Ainda não')+'</span></button>';
   });
-  return h+'</div><p class="small muted">As figuras chegam até você fora da mesa. Aqui dentro ficam o registro e a peça para girar.</p>';
+  h+='</div><p class="small muted">As figuras chegam até você fora da mesa. Aqui dentro ficam o registro e a peça para girar.</p>';
+  h+='<h2 class="fsec" style="margin-top:34px">Arsenal — itens únicos do Projeto SuperNova</h2>';
+  h+='<p class="small muted" style="margin:0 0 14px">Dez equipamentos existem dentro da Área 51, um exemplar de cada. Quem chegar primeiro leva.</p>';
+  h+=uniqGrid(false);
+  return h;
 }
 function trofModal(t,has,who){
   var b='<div class="fstage"><canvas id="fig3d"></canvas><span class="hintr">Arraste para girar</span></div>'+
@@ -1738,7 +1765,11 @@ function admTrof(){
       '<span class="nm">'+esc(t.n)+'</span>'+
       '<span class="st">'+(w.length?esc(w.map(function(x){return x.name.split(' ')[0]}).join(', ')):'Com ninguém')+'</span></button>';
   });
-  return h+'</div>';
+  h+='</div>';
+  h+=box('vault','Arsenal — itens únicos','<button class="btn sm primary" data-act="uniq-new">'+ic('plus')+'Novo item</button>',
+    '<div class="small muted">Os dez estão visíveis para os jogadores, com localização e portador. Clique em um para marcar quem ficou com ele.</div>');
+  h+=uniqGrid(true);
+  return h;
 }
 function admVault(){
   var items=S.items.filter(function(x){return x.owner==='vault'});
@@ -1883,6 +1914,80 @@ function itemForm(item,ownerId){
 
 
 
+
+
+/* ---------- arsenal de itens únicos ---------- */
+function uniqOrd(){return (S.uniq||[]).slice().sort(function(a,b){return a.ord-b.ord})}
+function uq(id){return (S.uniq||[]).filter(function(x){return x.id===id})[0]||null}
+function diffLab(d){return d==='dificil'?'Difícil':'Dificuldade máxima'}
+function uCard(u,i,admin){
+  var tom=!!String(u.holder||'').trim();
+  return '<button class="tcard ucard '+(tom?'tomado':'livre')+'" data-act="uniq-open" data-id="'+u.id+'">'+
+    '<span class="num">'+String(i+1).padStart(2,'0')+'</span>'+
+    (u.img?'<img class="fig" alt="" src="'+esc(u.img)+'">':'<span class="fig noimg">sem registro visual</span>')+
+    '<span class="nm">'+esc(u.name||'Item')+'</span>'+
+    '<span class="dl '+(u.diff==='dificil'?'dif':'max')+'">'+esc(diffLab(u.diff))+'</span>'+
+    '<span class="hold">'+(tom?'Com '+esc(u.holder):'Disponível')+'</span>'+
+    '</button>';
+}
+function uniqGrid(admin){
+  var L=uniqOrd();
+  if(!L.length)return '<div class="empty-note">Nenhum item único cadastrado ainda.</div>';
+  var tom=L.filter(function(u){return String(u.holder||'').trim()}).length;
+  var h='<div class="ubar"><b>'+tom+' de '+L.length+'</b><span class="bar"><i style="width:'+Math.round(tom/L.length*100)+'%"></i></span><span class="small muted">já em posse de alguém</span></div>';
+  h+='<div class="tgrid">'+L.map(function(u,i){return uCard(u,i,admin)}).join('')+'</div>';
+  return h;
+}
+function uniqModal(id,admin){
+  var u=uq(id);if(!u)return;
+  var tom=String(u.holder||'').trim();
+  var b='<div class="udet">';
+  if(u.img)b+='<img alt="" src="'+esc(u.img)+'">';
+  b+='<dl>';
+  b+='<dt>Dificuldade</dt><dd>'+esc(diffLab(u.diff))+'</dd>';
+  if(u.descr)b+='<dt>Descrição</dt><dd>'+esc(u.descr)+'</dd>';
+  if(u.effect)b+='<dt>Efeito</dt><dd>'+esc(u.effect)+'</dd>';
+  if(u.loc)b+='<dt>Localização</dt><dd>'+esc(u.loc)+'</dd>';
+  if(u.bearer)b+='<dt>Portador</dt><dd>'+esc(u.bearer)+'</dd>';
+  b+='<dt>Situação</dt><dd>'+(tom?'Com <strong>'+esc(u.holder)+'</strong>':'Ainda disponível')+'</dd>';
+  b+='</dl>';
+  if(admin)b+='<div class="row"><button class="btn sm" data-act="uniq-edit" data-id="'+u.id+'">'+ic('edit')+'Editar</button>'+
+    (tom?'<button class="btn sm" data-act="uniq-free" data-id="'+u.id+'">'+ic('out')+'Marcar como disponível</button>':'')+
+    '<button class="btn sm primary" data-act="uniq-give" data-id="'+u.id+'">'+ic('star')+'Definir quem está com ele</button></div>';
+  b+='</div>';
+  setModal(modalWrap(u.name||'Item único',b));
+}
+function uniqForm(u){
+  var v=u||{name:'',img:null,diff:'maxima',descr:'',effect:'',loc:'',bearer:'',holder:'',ord:(uniqOrd().length?uniqOrd()[uniqOrd().length-1].ord+1:1)};
+  UIMG=v.img||null;
+  var b='<form class="stack" data-form="uniq" data-id="'+(u?u.id:'')+'">'+
+    '<div class="two">'+field('name','Nome',inp('name',v.name,'maxlength="60"'))+
+    field('ord','Posição',inp('ord',v.ord,'type="number" min="1" max="99"'))+'</div>'+
+    field('diff','Dificuldade',sel('diff',[['maxima','Dificuldade máxima'],['dificil','Difícil']],v.diff))+
+    field('descr','Descrição','<textarea class="in" id="descr" name="descr" rows="2" maxlength="600">'+esc(v.descr)+'</textarea>')+
+    field('effect','Efeito','<textarea class="in" id="effect" name="effect" rows="3" maxlength="900">'+esc(v.effect)+'</textarea>')+
+    '<div class="two">'+field('loc','Localização',inp('loc',v.loc,'maxlength="90"'))+
+    field('bearer','Portador',inp('bearer',v.bearer,'placeholder="soldado da linha de frente" maxlength="90"'))+'</div>'+
+    field('holder','Quem está com ele',inp('holder',v.holder,'placeholder="vazio = ainda disponível" maxlength="60"'))+
+    '<div class="field"><label for="f-uimg">Imagem</label>'+
+      '<div class="imgpick"><div class="prev" id="prev-nimg">'+(v.img?'<img alt="Prévia" src="'+esc(v.img)+'">':'Sem imagem')+'</div>'+
+      '<div class="stack" style="gap:6px"><div class="nup"><label class="btn sm primary" for="f-uimg">'+ic('pic')+'Escolher imagem</label>'+
+      '<input class="hidefile" id="f-uimg" type="file" accept="image/*" data-newsimg="1">'+
+      '<span class="nupst" id="nup-st">A imagem vai para o armazenamento.</span></div>'+
+      '<div class="urlrow"><input class="in" type="url" inputmode="url" placeholder="ou cole o link" id="nimg-url" aria-label="Link de uma imagem"><button type="button" class="btn sm" data-act="news-img-url">Usar link</button></div></div></div></div>';
+  setModal(modalWrap(u?'Editar item único':'Novo item único',b+'<div class="err" id="m-err" role="alert"></div><button class="btn primary" type="submit">Salvar</button></form>'));
+}
+var UIMG=null;
+function uniqGive(id){
+  var u=uq(id);if(!u)return;
+  var o=S.players.filter(function(p){return p.active!==false}).map(function(p){return '<button class="btn sm" data-act="uniq-set" data-id="'+u.id+'" data-v="'+esc(p.name)+'">'+esc(p.name)+'</button>'}).join('');
+  setModal(modalWrap('Quem está com '+(u.name||'o item'),
+    '<div class="pb stack"><p class="small muted">Escolha um operador, ou escreva outro nome — serve para PNJ e para outros fugitivos.</p>'+
+    '<div class="row">'+o+'</div>'+
+    '<form class="stack" data-form="uniq-hold" data-id="'+u.id+'">'+
+    field('holder','Outro nome',inp('holder','','placeholder="soldado da linha de frente" maxlength="60"'))+
+    '<button class="btn primary" type="submit">Salvar</button></form></div>'));
+}
 
 /* ---------- atos ---------- */
 var ROM=['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
@@ -2473,6 +2578,12 @@ document.addEventListener('click',function(e){
   }
   if(a==='doc-clear'){ui.pend.doc=null;var dp=document.getElementById('prev-doc');if(dp)dp.innerHTML='<span class="small muted">Nenhum arquivo escolhido.</span>';var fd2=document.getElementById('f-doc');if(fd2)fd2.value='';return}
   if(a==='doc-view'){var dv=it(id);if(dv&&dv.doc&&dv.doc.t)setModal(modalWrap(dv.name,'<div class="txtdoc"><div class="th"><strong>Ficha em texto</strong><span class="small muted">'+esc(dv.doc.n||'ficha.txt')+'</span><span class="sp2"><button class="btn sm" data-act="doc-copy" data-id="'+dv.id+'">Copiar</button><button class="btn sm" data-act="doc-dl" data-id="'+dv.id+'">Baixar</button></span></div><pre>'+esc(dv.doc.t)+'</pre></div>'));return}
+  if(a==='uniq-open'){uniqModal(id,ui.user&&ui.user.role==='admin');return}
+  if(a==='uniq-new'){uniqForm(null);return}
+  if(a==='uniq-edit'){var ue=uq(id);if(ue)uniqForm(ue);return}
+  if(a==='uniq-give'){uniqGive(id);return}
+  if(a==='uniq-free'){var uf=uq(id);if(uf){uf.holder='';uf.ts=Date.now();addLog('Item "'+uf.name+'" voltou a ficar disponível.');save();setModal(null);render();toast('Marcado como disponível.')}return}
+  if(a==='uniq-set'){var us=uq(id);if(us){us.holder=t.getAttribute('data-v')||'';us.ts=Date.now();addLog('Item "'+us.name+'" agora está com '+us.holder+'.');save();setModal(null);render();toast(us.name+' com '+us.holder+'.')}return}
   if(a==='ato-open'){ui.ato=(ui.ato===id?null:id);render();return}
   if(a==='ato-new'){atoForm(null);return}
   if(a==='ato-edit'){var ae=ato(id);if(ae)atoForm(ae);return}
@@ -2485,7 +2596,7 @@ document.addEventListener('click',function(e){
   if(a==='news-del'){var nd=nw(id);if(nd)setModal(modalWrap('Excluir notícia','<div class="pb stack"><p>Apagar <strong>'+esc(nd.title||'esta notícia')+'</strong> de vez? Os jogadores deixam de ver.</p><div class="row"><button class="btn danger" data-act="news-del-ok" data-id="'+nd.id+'">'+ic('trash')+'Excluir</button><button class="btn" data-act="close">Cancelar</button></div></div>'));return}
   if(a==='news-del-ok'){var nk=nw(id);if(nk){S.news=S.news.filter(function(x){return x.id!==nk.id});addLog('Notícia "'+nk.title+'" excluída.');save();setModal(null);render();toast('Notícia excluída.')}return}
   if(a==='news-img-clear'){NIMG=null;nupPrev(null);nupSt('Sem imagem.');var fni=document.getElementById('f-nimg');if(fni)fni.value='';return}
-  if(a==='news-img-url'){var iu=document.getElementById('nimg-url'),u=okUrl(iu?iu.value:'');if(!u){toast('Link inválido.');return}NIMG=u;nupPrev(u);nupSt('Usando o link colado.');return}
+  if(a==='news-img-url'){var iu=document.getElementById('nimg-url'),u=okUrl(iu?iu.value:'');if(!u){toast('Link inválido.');return}NIMG=u;UIMG=u;nupPrev(u);nupSt('Usando o link colado.');return}
   if(a==='zoom-news'){var nz=nw(id);if(nz&&nz.img)setModal(modalWrap(nz.title||'Imagem','<img alt="" src="'+esc(nz.img)+'" style="width:100%;border:1px solid var(--line2)">'));return}
   if(a==='ftxt'){fichaTxtModal(id,false);return}
   if(a==='ftxt-adm'){fichaTxtModal(id,true);return}
@@ -2676,7 +2787,7 @@ document.addEventListener('change',function(e){
       nupSt('Enviando… ('+Math.round(b.size/1024)+' KB)');
       sbUpload(b,function(url,e){
         if(!url){nupSt(e||'Falhou o envio. Use o campo de link.');return}
-        NIMG=url;nupPrev(url);nupSt('Imagem enviada.');
+        NIMG=url;UIMG=url;nupPrev(url);nupSt('Imagem enviada.');
       });
     });
     return;
@@ -3044,6 +3155,24 @@ document.addEventListener('submit',function(e){
     var vals2={name:inm,kind:fd.get('kind'),cat:fd.get('cat'),icon:fd.get('icon'),img:pendImg('img',cur?cur.img:null),doc:pendDoc(cur?cur.doc:null),stage:Number(fd.get('stage'))||0,rumor:fd.get('rumor'),partial:fd.get('partial'),full:fd.get('full'),locks:parseLocks(fd)};
     if(cur){Object.keys(vals2).forEach(function(k){cur[k]=vals2[k]});addLog('Item "'+cur.name+'" editado.')}
     else{var owner=f.getAttribute('data-owner')||'vault';var ni2={id:uid('i'),owner:owner,origin:'mestre'};Object.keys(vals2).forEach(function(k){ni2[k]=vals2[k]});S.items.push(ni2);addLog('Item "'+ni2.name+'" criado'+(owner==='vault'?' no cofre.':' para '+pl(owner).name+'.'))}
+    if(save()){setModal(null);render();toast('Item salvo.')}return;
+  }
+  if(kind==='uniq-hold'){
+    var uh=uq(id),hv=String(fd.get('holder')||'').trim();
+    if(!hv){err('Escreva um nome.');return}
+    if(uh){uh.holder=hv;uh.ts=Date.now();addLog('Item "'+uh.name+'" agora está com '+hv+'.');if(save()){setModal(null);render();toast(uh.name+' com '+hv+'.')}}
+    return;
+  }
+  if(kind==='uniq'){
+    var unm=String(fd.get('name')||'').trim();
+    if(!unm){err('Dê um nome ao item.');return}
+    var cu=id?uq(id):null;
+    var uv={name:unm,diff:String(fd.get('diff')||'maxima'),descr:String(fd.get('descr')||'').trim(),
+            effect:String(fd.get('effect')||'').trim(),loc:String(fd.get('loc')||'').trim(),
+            bearer:String(fd.get('bearer')||'').trim(),holder:String(fd.get('holder')||'').trim(),
+            ord:parseInt(fd.get('ord'),10)||1,img:UIMG||null};
+    if(cu){Object.keys(uv).forEach(function(k){cu[k]=uv[k]});cu.ts=Date.now();addLog('Item único "'+cu.name+'" editado.')}
+    else{var nu={id:uid('u'),ts:Date.now()};Object.keys(uv).forEach(function(k){nu[k]=uv[k]});S.uniq.push(nu);addLog('Item único "'+nu.name+'" criado.')}
     if(save()){setModal(null);render();toast('Item salvo.')}return;
   }
   if(kind==='ato'){
