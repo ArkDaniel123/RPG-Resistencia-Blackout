@@ -1521,7 +1521,7 @@ function sbSignupView(){
   h+=field('act','O que ele está fazendo agora','<input class="in" id="act" name="act" value="'+esc(d.act||'')+'" maxlength="120">','Aparece na ficha como atividade atual.');
   h+=field('bio','Histórico','<textarea class="in" id="bio" name="bio" maxlength="20000">'+esc(d.bio||'')+'</textarea>','Como ele foi parar dentro da instalação.');
   h+='<div class="fsec">Habilidade</div>';
-  h+=field('power','Habilidade principal','<textarea class="in" id="power" name="power" maxlength="10000">'+esc(d.power||'')+'</textarea>','Escreva com suas palavras o que seu personagem consegue fazer.');
+  h+=field('power','Habilidade principal','<textarea class="in" id="power" name="power" maxlength="30000">'+esc(d.power||'')+'</textarea>','Escreva com suas palavras o que seu personagem consegue fazer.');
   h+=field('elem','Habilidade elemental','<select class="in" id="elem" name="elem">'+elemOpts().map(function(o){return '<option value="'+esc(o[0])+'"'+(o[0]===(d.elem||'')?' selected':'')+'>'+esc(o[1])+'</option>'}).join('')+'</select>','Escolha uma só. <strong>Depois de criar a ficha não dá para trocar</strong> — nem a elemental, nem a principal.');
   h+=(ui.err?'<div class="err" role="alert">'+esc(ui.err)+'</div>':'');
   h+='<button class="btn primary" type="submit">'+ic('id')+'Criar ficha e entrar</button></form>';
@@ -1884,10 +1884,10 @@ function profileForm(p,admin){
     field('activity','Atividade atual','<input class="in" id="activity" name="activity" maxlength="90" value="'+esc(p.activity)+'">','O que seu personagem está fazendo agora.')+
     field('bio','Histórico','<textarea class="in" id="bio" name="bio" maxlength="20000">'+esc(p.bio)+'</textarea>');
   var lockedE=!admin&&!!(p.elem||'');
-  b+=field('power','Habilidade principal','<textarea class="in" id="power" name="power" maxlength="10000">'+esc(p.power||'')+'</textarea>',admin?'':'Pode reescrever quando quiser — mas combine com o Mestre antes, ele é avisado de toda mudança.');
+  b+=field('power','Habilidade principal','<textarea class="in" id="power" name="power" maxlength="30000">'+esc(p.power||'')+'</textarea>',admin?'':'Pode reescrever quando quiser — mas combine com o Mestre antes, ele é avisado de toda mudança.');
   b+=lockedE?field('elem','Habilidade elemental','<div class="locked">'+(esc(p.elem||'')||'<span class="muted">Nenhum</span>')+'</div>','Escolhida na criação da ficha. Só o Mestre muda.')
           :field('elem','Habilidade elemental',sel('elem',elemOpts(),p.elem||''),admin?'':'Escolha uma só. Depois de salvar, não dá para trocar.');
-  if(!admin)b+=field('claims','Habilidades que você acha que tem','<textarea class="in" id="claims" name="claims" maxlength="5000">'+esc((p.claims||[]).join('\n'))+'</textarea>','Uma por linha. Elas entram como "em teste" até o Mestre confirmar.');
+  if(!admin)b+=field('claims','Habilidades que você acha que tem','<textarea class="in" id="claims" name="claims" maxlength="15000">'+esc((p.claims||[]).join('\n'))+'</textarea>','Uma por linha. Elas entram como "em teste" até o Mestre confirmar.');
   if(admin){
     b+='<div class="two">'+field('status','Situação',sel('status',STATUSES.map(function(s){return [s,s]}),p.status))+field('wanted','Nível de procura',sel('wanted',[0,1,2,3,4,5].map(function(n){return [n,n+' · '+WANTL[n]]}),p.wanted))+'</div>'+
       '<div class="two">'+field('doses','Doses recebidas',inp('doses',p.doses||0,'type="number" min="0"'))+(SB?'':field('pin','PIN de acesso',inp('pin',p.pin,'required')))+'</div>'+
