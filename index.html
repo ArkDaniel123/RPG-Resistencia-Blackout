@@ -588,6 +588,9 @@ button.tag{font:inherit;cursor:pointer}
 .udet dl{display:grid;grid-template-columns:120px 1fr;gap:7px 12px;margin:0}
 .udet dt{font:11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
 .udet dd{margin:0}
+.wlab,.alab{display:block;font:11px var(--mono);letter-spacing:.13em;text-transform:uppercase;font-style:normal;margin-top:5px}
+.wlab.w0{color:var(--dim)} .wlab.w1,.wlab.w2{color:var(--amber)} .wlab.w3{color:#e07a2f} .wlab.w4,.wlab.w5{color:var(--red2)}
+.alab{margin-top:3px} .alab.a1{color:#ddddd2} .alab.a2{color:var(--green)} .alab.a3{color:#4c9fd8} .alab.a4{color:#9a9a9a} .alab.a5{color:var(--red2)}
 .nwrap{display:grid;gap:22px;max-width:720px;margin:0 auto}
 .nclip{background:var(--paper);color:var(--paperink);border:1px solid #9a927a;padding:20px 22px 16px;box-shadow:0 10px 26px rgba(0,0,0,.45)}
 .nclip .csrc{display:flex;justify-content:space-between;align-items:baseline;gap:14px;border-bottom:2px solid var(--paperink);padding-bottom:7px;font:12px var(--mono);letter-spacing:.13em;text-transform:uppercase}
@@ -1326,6 +1329,10 @@ function avatar(p,zoom){
   if(zoom&&p.photo)return '<button class="ph" data-act="zoom" data-ref="p:'+p.id+'" aria-label="Ampliar foto">'+inner+'</button>';
   return '<div class="ph">'+inner+'</div>';
 }
+var WANTL=['Desconhecido','Suspeito','Investigado','Procurado','Ameaça nacional','Ameaça máxima'];
+var ACCL={1:['Branco','Funcionários de serviços'],2:['Verde','Equipe médica e administrativa'],3:['Azul','Pesquisadores e engenheiros'],4:['Preto','Militares e segurança'],5:['Vermelho','Autorização máxima']};
+function wantL(n){return WANTL[Math.max(0,Math.min(5,+n||0))]}
+function accL(n){return ACCL[Math.max(1,Math.min(5,+n||1))]||ACCL[1]}
 function threat(n){var s='<span class="threat" role="img" aria-label="Nível de procurado '+n+' de 5">';for(var i=1;i<=5;i++)s+='<i class="'+(i<=n?(n>=4?'hot':'on'):'')+'"></i>';return s+'</span>'}
 function badge(p,editable){
   var st=editable?'<select id="status-sel" data-act="status" aria-label="Situação atual">'+STATUSES.map(function(s){return '<option'+(s===p.status?' selected':'')+'>'+s+'</option>'}).join('')+'</select>':'<span class="chip '+(STATUS_CLS[p.status]||'info')+'">'+esc(p.status)+'</span>';
@@ -1338,8 +1345,8 @@ function badge(p,editable){
     '<div><span class="lbl">Situação</span><span class="v">'+st+'</span></div>'+
     '<div><span class="lbl">Atividade</span><span class="v">'+(p.activity?esc(p.activity):'<span class="muted">Sem registro</span>')+'</span></div>'+
     (p.role&&ROLES[p.role]?'<div><span class="lbl">Função</span><span class="v vi">'+sp(p.role,26)+ROLES[p.role]+'</span></div>':'')+
-    '<div><span class="lbl">Acesso</span><span class="v vi">'+sp('n'+(p.access||1),48)+'Nível '+(p.access||1)+'</span></div>'+
-    '<div><span class="lbl">Procurado</span><span class="v">'+threat(p.wanted)+'</span></div></div></div></div>'+
+    '<div><span class="lbl">Acesso</span><span class="v vi">'+((p.access||1)>4?'':sp('n'+Math.min(4,p.access||1),48))+'Nível '+(p.access||1)+'<em class="alab a'+(+p.access||1)+'">'+esc(accL(p.access)[0])+'</em></span></div>'+
+    '<div><span class="lbl">Procurado</span><span class="v">'+threat(p.wanted)+'<em class="wlab w'+(+p.wanted||0)+'">'+esc(wantL(p.wanted))+'</em></span></div></div></div></div>'+
     '<div class="cardfoot"><div class="barcode" aria-hidden="true"></div><div class="stamp">'+stamp+'</div></div></section>';
 }
 function redacted(text){
@@ -1882,9 +1889,9 @@ function profileForm(p,admin){
           :field('elem','Habilidade elemental',sel('elem',elemOpts(),p.elem||''),admin?'':'Escolha uma só. Depois de salvar, não dá para trocar.');
   if(!admin)b+=field('claims','Habilidades que você acha que tem','<textarea class="in" id="claims" name="claims" maxlength="5000">'+esc((p.claims||[]).join('\n'))+'</textarea>','Uma por linha. Elas entram como "em teste" até o Mestre confirmar.');
   if(admin){
-    b+='<div class="two">'+field('status','Situação',sel('status',STATUSES.map(function(s){return [s,s]}),p.status))+field('wanted','Procurado (0 a 5)',sel('wanted',[0,1,2,3,4,5].map(function(n){return [n,n]}),p.wanted))+'</div>'+
+    b+='<div class="two">'+field('status','Situação',sel('status',STATUSES.map(function(s){return [s,s]}),p.status))+field('wanted','Nível de procura',sel('wanted',[0,1,2,3,4,5].map(function(n){return [n,n+' · '+WANTL[n]]}),p.wanted))+'</div>'+
       '<div class="two">'+field('doses','Doses recebidas',inp('doses',p.doses||0,'type="number" min="0"'))+(SB?'':field('pin','PIN de acesso',inp('pin',p.pin,'required')))+'</div>'+
-      '<div class="two">'+field('access','Nível de acesso',sel('access',[1,2,3,4].map(function(n){return [n,'Nível '+n]}),p.access||1))+field('role','Função',sel('role',[['','Nenhuma']].concat(Object.keys(ROLES).map(function(k){return [k,ROLES[k]]})),p.role||''))+'</div>'+
+      '<div class="two">'+field('access','Nível de acesso',sel('access',[1,2,3,4,5].map(function(n){return [n,n+' · '+ACCL[n][0]+' — '+ACCL[n][1]]}),p.access||1))+field('role','Função',sel('role',[['','Nenhuma']].concat(Object.keys(ROLES).map(function(k){return [k,ROLES[k]]})),p.role||''))+'</div>'+
       field('skills','Habilidades confirmadas','<textarea class="in" id="skills" name="skills">'+esc((p.skills||[]).join('\n'))+'</textarea>','Uma por linha. O jogador só lê.');
   }
   b+='<div class="err" id="m-err" role="alert"></div><button class="btn primary" type="submit">'+(p.id||!admin?'Salvar perfil':'Adicionar jogador')+'</button></form>';
@@ -3064,7 +3071,7 @@ document.addEventListener('submit',function(e){
     data.power=String(fd.get('power')||'').trim();
     if(admin||!tgt||!String(tgt.elem||''))data.elem=String(fd.get('elem')||'');
     if(!admin)data.claims=String(fd.get('claims')||'').split('\n').map(function(s){return s.trim()}).filter(Boolean).slice(0,12);
-    if(admin){data.status=fd.get('status');data.wanted=Number(fd.get('wanted'))||0;data.doses=Number(fd.get('doses'))||0;data.access=Math.min(4,Math.max(1,Number(fd.get('access'))||1));data.role=String(fd.get('role')||'');data.pin=String(fd.get('pin')||'1234');data.skills=String(fd.get('skills')||'').split('\n').map(function(s){return s.trim()}).filter(Boolean)}
+    if(admin){data.status=fd.get('status');data.wanted=Number(fd.get('wanted'))||0;data.doses=Number(fd.get('doses'))||0;data.access=Math.min(5,Math.max(1,Number(fd.get('access'))||1));data.role=String(fd.get('role')||'');data.pin=String(fd.get('pin')||'1234');data.skills=String(fd.get('skills')||'').split('\n').map(function(s){return s.trim()}).filter(Boolean)}
     if(tgt){
       var ant={},fot=tgt.photo||'';
       Object.keys(DIFL).forEach(function(k){ant[k]=k==='claims'?(tgt.claims||[]).join(' | '):String(tgt[k]==null?'':tgt[k])});
