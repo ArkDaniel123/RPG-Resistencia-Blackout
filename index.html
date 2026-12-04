@@ -181,11 +181,6 @@ button.ph{border:0;padding:0;cursor:zoom-in;display:block;width:100%}
 .card .info select{background:rgba(233,169,59,.12);border:1px solid var(--amber);color:var(--amber);font:600 14px var(--mono);padding:3px 8px;letter-spacing:.06em}
 .chip{display:inline-block;font:13px var(--mono);padding:1px 9px;border:1px solid currentColor;letter-spacing:.06em;text-transform:uppercase}
 .chip.ok{color:var(--green)} .chip.info{color:var(--blue)} .chip.warn{color:var(--amber)} .chip.bad{color:var(--red2)}
-.threat{display:inline-flex;gap:2px;vertical-align:middle}
-.threat .st{width:17px;height:17px;display:block}
-.threat .st svg{width:100%;height:100%;fill:none;stroke:var(--line2);stroke-width:1.6}
-.threat .st.on svg{fill:var(--amber);stroke:var(--amber)}
-.threat .st.hot svg{fill:var(--red);stroke:var(--red)}
 .aval .strip{display:flex;justify-content:space-between;align-items:center}
 .avb{padding:16px;display:grid;gap:18px}
 .aval .lbl{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:7px}
@@ -198,6 +193,8 @@ button.ph{border:0;padding:0;cursor:zoom-in;display:block;width:100%}
 .avk em{font-style:normal;color:var(--txt);font-size:14px}
 .stars{display:inline-flex;gap:4px;vertical-align:middle}
 .stars .st{width:30px;height:30px;padding:0;border:0;background:none;cursor:help;display:block}
+.stars.sm{gap:2px}
+.stars.sm .st{width:19px;height:19px}
 .stars .st svg{width:100%;height:100%;fill:none;stroke:#6f776e;stroke-width:1.5}
 .stars .st.on svg{fill:var(--amber);stroke:var(--amber)}
 .stars .st.hot svg{fill:var(--red);stroke:var(--red)}
@@ -210,8 +207,6 @@ button.ph{border:0;padding:0;cursor:zoom-in;display:block;width:100%}
 .stw{position:static}
 .stars .sttip{left:0;transform:none}
 .kw:hover>.sttip,.kw:focus-within>.sttip,.stw:hover>.sttip,.stw:focus-within>.sttip{opacity:1;visibility:visible}
-.avw em.wlab{display:inline-block;margin-left:10px;font-style:normal;vertical-align:middle}
-.avd{margin:9px 0 0;max-width:62ch}
 .radar{position:relative;width:100%;max-width:420px;margin:4px auto 0;aspect-ratio:1/.96}
 .radar svg{display:block;width:100%;height:100%;overflow:visible}
 .rring{fill:none;stroke:var(--line2);stroke-width:.4}
@@ -1410,10 +1405,10 @@ function stv(p,k){return Math.max(0,Math.min(5,Number(((p&&p.stats)||{})[k])||0)
 function wantL(n){return WANTL[Math.max(0,Math.min(5,+n||0))]}
 function accL(n){return ACCL[Math.max(1,Math.min(5,+n||1))]||ACCL[1]}
 function starSvg(){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z"/></svg>'}
-function threat(n){n=Math.max(0,Math.min(5,+n||0));var s='<span class="threat" role="img" aria-label="Nível de procurado '+n+' de 5">';for(var i=1;i<=5;i++)s+='<span class="st'+(i<=n?(n>=4?' hot':' on'):'')+'">'+starSvg()+'</span>';return s+'</span>'}
-function starBar(n){
+function threat(n){return starBar(n,'sm')}
+function starBar(n,cls){
   n=Math.max(0,Math.min(5,+n||0));
-  var s='<div class="stars" role="group" aria-label="Nível de procurado: '+n+' de 5">';
+  var s='<div class="stars'+(cls?' '+cls:'')+'" role="group" aria-label="Nível de procurado: '+n+' de 5">';
   for(var i=1;i<=5;i++){
     s+='<span class="stw p'+i+'"><button type="button" class="st'+(i<=n?(n>=4?' hot':' on'):'')+'" aria-label="Nível '+i+': '+esc(WANTL[i])+'">'+starSvg()+'</button>'+
        '<span class="sttip"><b>Nível '+i+' · '+esc(WANTL[i])+'</b>'+esc(WANTD[i])+'</span></span>';
@@ -1441,14 +1436,12 @@ function statRadar(p){
   return h+'</div>';
 }
 function avalPanel(p){
-  var k=kl(p),n=Math.max(0,Math.min(5,+p.wanted||0));
+  var k=kl(p);
   var h='<section class="panel aval"><div class="strip"><span>'+ic('star')+'Avaliação do Projeto</span><span class="r">Atualizado pelo Mestre</span></div><div class="avb">';
   h+='<div class="avk"><span class="lbl">Classificação de ameaça</span>'+
      '<span class="kw"><button type="button" class="kbadge k'+k+'" aria-label="Classe '+k+': '+esc(KLASSL[k][0])+'">'+k+'</button>'+
      '<span class="sttip"><b>Classe '+k+' · '+esc(KLASSL[k][0])+'</b>'+esc(KLASSL[k][1])+'</span></span>'+
      '<em>'+esc(KLASSL[k][0])+'</em></div>';
-  h+='<div class="avw"><span class="lbl">Nível de procurado</span>'+starBar(n)+'<em class="wlab w'+n+'">'+esc(wantL(n))+'</em>'+
-     '<p class="small muted avd">'+esc(WANTD[n])+'</p></div>';
   h+='<div class="avs"><span class="lbl">Leitura da habilidade</span>'+statRadar(p)+'</div>';
   return h+'</div><div class="avfoot">Você lê, não altera. Quem move estes números é o Mestre.</div></section>';
 }
