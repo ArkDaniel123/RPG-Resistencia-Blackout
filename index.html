@@ -181,10 +181,47 @@ button.ph{border:0;padding:0;cursor:zoom-in;display:block;width:100%}
 .card .info select{background:rgba(233,169,59,.12);border:1px solid var(--amber);color:var(--amber);font:600 14px var(--mono);padding:3px 8px;letter-spacing:.06em}
 .chip{display:inline-block;font:13px var(--mono);padding:1px 9px;border:1px solid currentColor;letter-spacing:.06em;text-transform:uppercase}
 .chip.ok{color:var(--green)} .chip.info{color:var(--blue)} .chip.warn{color:var(--amber)} .chip.bad{color:var(--red2)}
-.threat{display:inline-flex;gap:3px;vertical-align:middle}
-.threat i{width:22px;height:11px;border:1px solid var(--line2)}
-.threat i.on{background:var(--amber);border-color:var(--amber)}
-.threat i.hot{background:var(--red);border-color:var(--red)}
+.threat{display:inline-flex;gap:2px;vertical-align:middle}
+.threat .st{width:17px;height:17px;display:block}
+.threat .st svg{width:100%;height:100%;fill:none;stroke:var(--line2);stroke-width:1.6}
+.threat .st.on svg{fill:var(--amber);stroke:var(--amber)}
+.threat .st.hot svg{fill:var(--red);stroke:var(--red)}
+.aval .strip{display:flex;justify-content:space-between;align-items:center}
+.avb{padding:16px;display:grid;gap:18px}
+.aval .lbl{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:7px}
+.avk{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.avk .lbl{flex:1 0 100%;margin:0 0 2px}
+.kw,.stw{position:relative;display:inline-flex}
+.kbadge{width:46px;height:46px;border:0;border-radius:9px;font:700 22px/1 var(--mono,monospace);color:#0d140e;cursor:help;display:grid;place-items:center}
+.kbadge.kS{background:#c0392b;color:#fff}.kbadge.kA{background:#d1762a}.kbadge.kB{background:#c9ae3c}
+.kbadge.kC{background:#4a86c7;color:#fff}.kbadge.kD{background:#4f9d6b;color:#fff}.kbadge.kE{background:#8a918a;color:#fff}
+.avk em{font-style:normal;color:var(--txt);font-size:14px}
+.stars{display:inline-flex;gap:4px;vertical-align:middle}
+.stars .st{width:30px;height:30px;padding:0;border:0;background:none;cursor:help;display:block}
+.stars .st svg{width:100%;height:100%;fill:none;stroke:#6f776e;stroke-width:1.5}
+.stars .st.on svg{fill:var(--amber);stroke:var(--amber)}
+.stars .st.hot svg{fill:var(--red);stroke:var(--red)}
+.sttip{position:absolute;left:50%;bottom:calc(100% + 9px);transform:translateX(-50%);width:250px;padding:9px 11px;background:rgba(7,12,8,.97);border:1px solid var(--line2);border-left:3px solid var(--amber);color:#dfe7da;font-size:12px;line-height:1.45;text-align:left;opacity:0;visibility:hidden;transition:opacity .12s;pointer-events:none;z-index:30}
+.sttip b{display:block;margin-bottom:3px;color:#fff;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.avk{position:relative}
+.kw{position:static}
+.avk .sttip{left:0;transform:none}
+.stars{position:relative}
+.stw{position:static}
+.stars .sttip{left:0;transform:none}
+.kw:hover>.sttip,.kw:focus-within>.sttip,.stw:hover>.sttip,.stw:focus-within>.sttip{opacity:1;visibility:visible}
+.avw em.wlab{display:inline-block;margin-left:10px;font-style:normal;vertical-align:middle}
+.avd{margin:9px 0 0;max-width:62ch}
+.strow{position:relative;display:grid;grid-template-columns:120px 1fr 22px;align-items:center;gap:10px;padding:5px 0;cursor:help}
+.strow:hover>.sttip,.strow:focus-within>.sttip{opacity:1;visibility:visible}
+.strow .sttip{left:0;transform:none}
+.stn{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.stbar{display:inline-flex;gap:4px}
+.stbar i{flex:1;height:9px;border:1px solid var(--line2);max-width:64px}
+.stbar i.on{background:var(--amber);border-color:var(--amber)}
+.stv{font:600 13px/1 var(--mono,monospace);color:var(--txt);text-align:right}
+.avfoot{padding:10px 16px;border-top:1px solid var(--line2);font-size:12px;color:var(--dim)}
+@media (max-width:560px){.strow{grid-template-columns:96px 1fr 20px}.sttip{width:210px}}
 .cardfoot{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:6px 18px 18px}
 .barcode{height:36px;width:min(220px,50%);opacity:.8;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 8px,var(--ink) 8px 11px,transparent 11px 13px)}
 .stamp{font:700 30px var(--display);letter-spacing:.08em;color:rgba(232,70,58,.9);border:3px solid currentColor;padding:2px 14px;transform:rotate(-6deg);box-shadow:inset 0 0 0 2px rgba(7,11,8,.9),inset 0 0 0 3px currentColor;text-transform:uppercase;white-space:nowrap}
@@ -1081,8 +1118,8 @@ function mail(u,i){return String(u||'').toLowerCase()+'@'+MDOM[i||0]}
 function badMail(e){var m=(e&&(e.message||e.msg||e.error_description))||'';return /email/i.test(m)&&/invalid|not valid/i.test(m)}
 
 /* ---- linha <-> objeto ---- */
-function toPlayer(r){return {id:r.id,username:r.username,name:r.name,age:r.age||'',photo:r.photo||null,bio:r.bio||'',activity:r.activity||'',status:r.status||'Trabalhando',wanted:r.wanted||0,num:r.num||'',hue:r.hue||0,access:r.access||1,role:r.role||'',doses:r.doses||0,skills:r.skills||[],claims:r.claims||[],power:r.main_skill||'',elem:r.element||'',trof:r.trof||[],intro:!!r.intro,active:r.active!==false,master:!!r.is_master}}
-function fromPlayer(p){return {id:p.id,username:p.username,name:p.name,age:String(p.age||''),photo:p.photo||null,bio:p.bio||'',activity:p.activity||'',status:p.status||'Trabalhando',wanted:+p.wanted||0,num:p.num||'',hue:+p.hue||0,access:+p.access||1,role:p.role||'',doses:+p.doses||0,skills:p.skills||[],claims:p.claims||[],main_skill:p.power||'',element:p.elem||'',trof:p.trof||[],intro:!!p.intro,active:p.active!==false,is_master:!!p.master}}
+function toPlayer(r){return {id:r.id,username:r.username,name:r.name,age:r.age||'',photo:r.photo||null,bio:r.bio||'',activity:r.activity||'',status:r.status||'Trabalhando',wanted:r.wanted||0,num:r.num||'',hue:r.hue||0,access:r.access||1,role:r.role||'',doses:r.doses||0,skills:r.skills||[],claims:r.claims||[],power:r.main_skill||'',elem:r.element||'',klass:r.klass||'E',stats:r.stats||{},trof:r.trof||[],intro:!!r.intro,active:r.active!==false,master:!!r.is_master}}
+function fromPlayer(p){return {id:p.id,username:p.username,name:p.name,age:String(p.age||''),photo:p.photo||null,bio:p.bio||'',activity:p.activity||'',status:p.status||'Trabalhando',wanted:+p.wanted||0,num:p.num||'',hue:+p.hue||0,access:+p.access||1,role:p.role||'',doses:+p.doses||0,skills:p.skills||[],claims:p.claims||[],main_skill:p.power||'',element:p.elem||'',klass:p.klass||'E',stats:p.stats||{},trof:p.trof||[],intro:!!p.intro,active:p.active!==false,is_master:!!p.master}}
 function toItem(r){return {id:r.id,owner:r.owner||'vault',origin:r.origin||'mestre',by:r.by_name||'',name:r.name,kind:r.kind||'item',cat:r.cat||'documento',icon:r.icon||'doc',stage:r.stage||1,rumor:r.rumor||'',partial:r.partial||'',full:r.full_text||'',img:r.img||null,doc:r.doc||null,locks:r.locks||[]}}
 function fromItem(x){return {id:x.id,owner:(x.owner==='vault'||!x.owner)?null:x.owner,origin:x.origin||'mestre',by_name:x.by||'',name:x.name,kind:x.kind,cat:x.cat,icon:x.icon,stage:+x.stage||1,rumor:x.rumor||'',partial:x.partial||'',full_text:x.full||'',img:x.img||null,doc:x.doc||null,locks:x.locks||[]}}
 function toLetter(r){return {id:r.id,to:r.to_player,dir:r.dir||'out',from:r.from_name||'',kind:'secreta',title:r.title||'',body:r.body||'',img:r.img||null,att:r.att||null,read:!!r.read,ts:Number(r.ts)||0}}
@@ -1340,9 +1377,59 @@ function avatar(p,zoom){
 }
 var WANTL=['Desconhecido','Suspeito','Investigado','Procurado','Ameaça nacional','Ameaça máxima'];
 var ACCL={1:['Branco','Funcionários de serviços'],2:['Verde','Equipe médica e administrativa'],3:['Azul','Pesquisadores e engenheiros'],4:['Preto','Militares e segurança'],5:['Vermelho','Autorização máxima']};
+var WANTD=[
+ 'Nenhuma investigação ativa. O nome não aparece em registro policial nem federal.',
+ 'Há relatos soltos e informações preliminares, sem rosto fechado e sem nome. Circular em público ainda passa despercebido.',
+ 'Existe investigação formal aberta. O rosto já foi ligado ao caso: checagem de documento em barreira ou blitz é risco real.',
+ 'Identidade conhecida e ordem de captura expedida. Sem traje diferente ou disfarce, pode ser detido na hora por quem reconhecer.',
+ 'Tratado como ameaça à segurança nacional. Há equipe dedicada à captura e autorização para uso de força.',
+ 'Prioridade governamental extraordinária. Captura ou eliminação autorizada a qualquer custo, sem limite de recurso.'];
+var KLASS=['S','A','B','C','D','E'];
+var KLASSL={
+ S:['Prioridade absoluta','Capacidade de alterar o equilíbrio de poder.'],
+ A:['Prioridade máxima','Potencial de destruição ou influência excepcional.'],
+ B:['Prioridade alta','Capacidade de ameaçar forças convencionais.'],
+ C:['Prioridade elevada','Capacidade sobre-humana relevante.'],
+ D:['Prioridade moderada','Habilidade de utilidade limitada.'],
+ E:['Prioridade baixa','Baixo potencial de ameaça.']};
+var STATL=[
+ ['pot','Potência','Quanta força bruta a habilidade entrega num único uso.'],
+ ['ctl','Controle','Precisão e domínio. Define se acerta só o alvo ou tudo em volta.'],
+ ['alc','Alcance','A que distância a habilidade ainda funciona.'],
+ ['res','Resistência','Por quanto tempo pode usar antes do corpo cobrar a conta.'],
+ ['evo','Evolução','O quanto ainda pode crescer com uso, treino e exposição.']];
+function kl(p){var k=String((p&&p.klass)||'E').toUpperCase();return KLASSL[k]?k:'E'}
+function stv(p,k){return Math.max(0,Math.min(5,Number(((p&&p.stats)||{})[k])||0))}
 function wantL(n){return WANTL[Math.max(0,Math.min(5,+n||0))]}
 function accL(n){return ACCL[Math.max(1,Math.min(5,+n||1))]||ACCL[1]}
-function threat(n){var s='<span class="threat" role="img" aria-label="Nível de procurado '+n+' de 5">';for(var i=1;i<=5;i++)s+='<i class="'+(i<=n?(n>=4?'hot':'on'):'')+'"></i>';return s+'</span>'}
+function starSvg(){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z"/></svg>'}
+function threat(n){n=Math.max(0,Math.min(5,+n||0));var s='<span class="threat" role="img" aria-label="Nível de procurado '+n+' de 5">';for(var i=1;i<=5;i++)s+='<span class="st'+(i<=n?(n>=4?' hot':' on'):'')+'">'+starSvg()+'</span>';return s+'</span>'}
+function starBar(n){
+  n=Math.max(0,Math.min(5,+n||0));
+  var s='<div class="stars" role="group" aria-label="Nível de procurado: '+n+' de 5">';
+  for(var i=1;i<=5;i++){
+    s+='<span class="stw p'+i+'"><button type="button" class="st'+(i<=n?(n>=4?' hot':' on'):'')+'" aria-label="Nível '+i+': '+esc(WANTL[i])+'">'+starSvg()+'</button>'+
+       '<span class="sttip"><b>Nível '+i+' · '+esc(WANTL[i])+'</b>'+esc(WANTD[i])+'</span></span>';
+  }
+  return s+'</div>';
+}
+function statBar(p,row){
+  var v=stv(p,row[0]),s='<div class="strow"><span class="stn">'+esc(row[1])+'</span><span class="stbar" role="img" aria-label="'+esc(row[1])+': '+v+' de 5">';
+  for(var i=1;i<=5;i++)s+='<i class="'+(i<=v?'on':'')+'"></i>';
+  return s+'</span><span class="stv">'+v+'</span><span class="sttip"><b>'+esc(row[1])+'</b>'+esc(row[2])+'</span></div>';
+}
+function avalPanel(p){
+  var k=kl(p),n=Math.max(0,Math.min(5,+p.wanted||0));
+  var h='<section class="panel aval"><div class="strip"><span>'+ic('star')+'Avaliação do Projeto</span><span class="r">Atualizado pelo Mestre</span></div><div class="avb">';
+  h+='<div class="avk"><span class="lbl">Classificação de ameaça</span>'+
+     '<span class="kw"><button type="button" class="kbadge k'+k+'" aria-label="Classe '+k+': '+esc(KLASSL[k][0])+'">'+k+'</button>'+
+     '<span class="sttip"><b>Classe '+k+' · '+esc(KLASSL[k][0])+'</b>'+esc(KLASSL[k][1])+'</span></span>'+
+     '<em>'+esc(KLASSL[k][0])+'</em></div>';
+  h+='<div class="avw"><span class="lbl">Nível de procurado</span>'+starBar(n)+'<em class="wlab w'+n+'">'+esc(wantL(n))+'</em>'+
+     '<p class="small muted avd">'+esc(WANTD[n])+'</p></div>';
+  h+='<div class="avs"><span class="lbl">Leitura da habilidade</span>'+STATL.map(function(r){return statBar(p,r)}).join('')+'</div>';
+  return h+'</div><div class="avfoot">Você lê, não altera. Quem move estes números é o Mestre.</div></section>';
+}
 function badge(p,editable){
   var st=editable?'<select id="status-sel" data-act="status" aria-label="Situação atual">'+STATUSES.map(function(s){return '<option'+(s===p.status?' selected':'')+'>'+s+'</option>'}).join('')+'</select>':'<span class="chip '+(STATUS_CLS[p.status]||'info')+'">'+esc(p.status)+'</span>';
   var no='OP-'+esc(p.num),stamp=p.active===false?'Arquivo · NPC':'Confidencial';
@@ -1673,6 +1760,7 @@ function playerScreen(pid){
     h+=badge(m,true)+'<div class="row"><button class="btn sm" data-act="edit-me">'+ic('edit')+'Editar perfil</button><button class="btn sm" data-act="ftxt" data-id="'+m.id+'">'+ic('file')+'Ficha em texto</button></div>';
     h+=box('file','Histórico','',m.bio?nl(m.bio):'<span class="muted">Escreva o histórico do seu personagem em "Editar perfil".</span>');
     h+=powerBox(m,true);
+    h+=avalPanel(m);
     h+=box('star','Habilidades confirmadas','',(m.skills&&m.skills.length)?'<div class="skills">'+m.skills.map(function(s){return '<span class="chip info">'+esc(s)+'</span>'}).join('')+'</div>':'<div class="empty-note">Nenhuma habilidade confirmada. O Mestre registra aqui quando você provar uma em jogo.</div>');
     h+=box('flask','Habilidades em teste','<button class="btn sm" data-act="edit-me">'+ic('edit')+'Escrever</button>',(m.claims&&m.claims.length)?'<div class="skills">'+m.claims.map(function(s){return '<span class="chip pend">'+esc(s)+'</span>'}).join('')+'</div><div class="small muted">Só você e o Mestre leem esta lista. Quando você provar uma delas em jogo, ele passa para as confirmadas.</div>':'<div class="empty-note">Escreva aqui o que você desconfia que seu personagem consegue fazer. O Mestre vê e confirma quando acontecer na mesa.</div>');
     h+=box('flask','Doses recebidas','','<span class="mono">'+esc(m.doses||0)+' (controlado pelo Mestre)</span>');
@@ -1751,6 +1839,7 @@ function admPlayers(){
       return '<button class="tchip" data-act="trof-give" data-id="'+p.id+'" data-t="'+x.id+'" aria-pressed="'+on+'" title="'+esc(x.how)+'">'+(on?ic('star'):'')+String(i+1).padStart(2,'0')+' · '+esc(x.n)+'</button>';
     }).join('')+'</div><div class="small muted" style="margin-top:9px">Clique para entregar ou retirar. O jogador vê a figura e a descrição; o que ainda não ganhou aparece como silhueta.</div>');
   h+=powerBox(p,false);
+  h+=avalPanel(p);
   h+=box('file','Ficha do jogador','<button class="btn sm" data-act="intro-reset" data-id="'+p.id+'">'+ic('book')+(p.intro?'Mostrar a abertura de novo':'Vai ver a abertura')+'</button>','<div class="small"><span class="lbl">Histórico</span><br>'+(p.bio?nl(p.bio):'<span class="muted">Vazio</span>')+'</div><div class="small"><span class="lbl">Habilidades confirmadas</span><br>'+((p.skills&&p.skills.length)?esc(p.skills.join(', ')):'<span class="muted">Nenhuma</span>')+' · <span class="lbl">Doses</span> '+esc(p.doses||0)+'</div>'+
     '<div class="small"><span class="lbl">Em teste (escritas por ele)</span></div>'+
     (cl.length?cl.map(function(c,i){return '<div class="claimrow"><span class="chip pend">'+esc(c)+'</span><button class="btn sm primary" data-act="confirm-skill" data-id="'+p.id+'" data-n="'+i+'">'+ic('star')+'Confirmar</button><button class="btn sm" data-act="drop-claim" data-id="'+p.id+'" data-n="'+i+'">'+ic('trash')+'Descartar</button></div>'}).join(''):'<div class="empty-note">Ele ainda não escreveu nenhuma.</div>'));
@@ -1899,6 +1988,8 @@ function profileForm(p,admin){
   if(!admin)b+=field('claims','Habilidades que você acha que tem','<textarea class="in" id="claims" name="claims" maxlength="15000">'+esc((p.claims||[]).join('\n'))+'</textarea>','Uma por linha. Elas entram como "em teste" até o Mestre confirmar.');
   if(admin){
     b+='<div class="two">'+field('status','Situação',sel('status',STATUSES.map(function(s){return [s,s]}),p.status))+field('wanted','Nível de procura',sel('wanted',[0,1,2,3,4,5].map(function(n){return [n,n+' · '+WANTL[n]]}),p.wanted))+'</div>'+
+      '<div class="two">'+field('klass','Classificação de ameaça',sel('klass',KLASS.map(function(k){return [k,k+' · '+KLASSL[k][0]]}),kl(p)))+'<div></div></div>'+
+      field('stats','Leitura da habilidade','<div class="two">'+STATL.map(function(r){return field('st-'+r[0],r[1],sel('st-'+r[0],[0,1,2,3,4,5].map(function(n){return [n,String(n)]}),stv(p,r[0])),r[2])}).join('')+'</div>')+
       '<div class="two">'+field('doses','Doses recebidas',inp('doses',p.doses||0,'type="number" min="0"'))+(SB?'':field('pin','PIN de acesso',inp('pin',p.pin,'required')))+'</div>'+
       '<div class="two">'+field('access','Nível de acesso',sel('access',[1,2,3,4,5].map(function(n){return [n,n+' · '+ACCL[n][0]+' — '+ACCL[n][1]]}),p.access||1))+field('role','Função',sel('role',[['','Nenhuma']].concat(Object.keys(ROLES).map(function(k){return [k,ROLES[k]]})),p.role||''))+'</div>'+
       field('skills','Habilidades confirmadas','<textarea class="in" id="skills" name="skills">'+esc((p.skills||[]).join('\n'))+'</textarea>','Uma por linha. O jogador só lê.');
@@ -2204,7 +2295,9 @@ function fichaTxt(p,admin){
   o.push(fTxtLin('Atividade atual',p.activity));
   o.push(fTxtLin('Função',p.role?(ROLES[p.role]||p.role):'nenhuma'));
   o.push(fTxtLin('Nível de acesso',p.access));
-  o.push(fTxtLin('Nível de procura',(p.wanted||0)+' de 5'));
+  o.push(fTxtLin('Nível de procura',(p.wanted||0)+' de 5 — '+wantL(p.wanted)));
+  o.push(fTxtLin('Classe de ameaça',kl(p)+' — '+KLASSL[kl(p)][0]));
+  STATL.forEach(function(r){o.push(fTxtLin(r[1],stv(p,r[0])+' de 5'))});
   o.push(fTxtLin('Doses recebidas',p.doses||0));
   o.push(fTxtLin('Em campanha',p.active===false?'não — virou NPC':'sim'));
 
@@ -3088,7 +3181,7 @@ document.addEventListener('submit',function(e){
     data.power=String(fd.get('power')||'').trim();
     if(admin||!tgt||!String(tgt.elem||''))data.elem=String(fd.get('elem')||'');
     if(!admin)data.claims=String(fd.get('claims')||'').split('\n').map(function(s){return s.trim()}).filter(Boolean).slice(0,12);
-    if(admin){data.status=fd.get('status');data.wanted=Number(fd.get('wanted'))||0;data.doses=Number(fd.get('doses'))||0;data.access=Math.min(5,Math.max(1,Number(fd.get('access'))||1));data.role=String(fd.get('role')||'');data.pin=String(fd.get('pin')||'1234');data.skills=String(fd.get('skills')||'').split('\n').map(function(s){return s.trim()}).filter(Boolean)}
+    if(admin){data.status=fd.get('status');data.wanted=Number(fd.get('wanted'))||0;data.doses=Number(fd.get('doses'))||0;data.access=Math.min(5,Math.max(1,Number(fd.get('access'))||1));data.role=String(fd.get('role')||'');data.klass=(KLASSL[String(fd.get('klass')||'E').toUpperCase()]?String(fd.get('klass')).toUpperCase():'E');data.stats=(function(){var o={};STATL.forEach(function(r){o[r[0]]=Math.max(0,Math.min(5,Number(fd.get('st-'+r[0]))||0))});return o})();data.pin=String(fd.get('pin')||'1234');data.skills=String(fd.get('skills')||'').split('\n').map(function(s){return s.trim()}).filter(Boolean)}
     if(tgt){
       var ant={},fot=tgt.photo||'';
       Object.keys(DIFL).forEach(function(k){ant[k]=k==='claims'?(tgt.claims||[]).join(' | '):String(tgt[k]==null?'':tgt[k])});
