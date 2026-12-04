@@ -212,16 +212,23 @@ button.ph{border:0;padding:0;cursor:zoom-in;display:block;width:100%}
 .kw:hover>.sttip,.kw:focus-within>.sttip,.stw:hover>.sttip,.stw:focus-within>.sttip{opacity:1;visibility:visible}
 .avw em.wlab{display:inline-block;margin-left:10px;font-style:normal;vertical-align:middle}
 .avd{margin:9px 0 0;max-width:62ch}
-.strow{position:relative;display:grid;grid-template-columns:120px 1fr 22px;align-items:center;gap:10px;padding:5px 0;cursor:help}
-.strow:hover>.sttip,.strow:focus-within>.sttip{opacity:1;visibility:visible}
-.strow .sttip{left:0;transform:none}
-.stn{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
-.stbar{display:inline-flex;gap:4px}
-.stbar i{flex:1;height:9px;border:1px solid var(--line2);max-width:64px}
-.stbar i.on{background:var(--amber);border-color:var(--amber)}
-.stv{font:600 13px/1 var(--mono,monospace);color:var(--txt);text-align:right}
+.radar{position:relative;width:100%;max-width:420px;margin:4px auto 0;aspect-ratio:1/.96}
+.radar svg{display:block;width:100%;height:100%;overflow:visible}
+.rring{fill:none;stroke:var(--line2);stroke-width:.4}
+.raxis{stroke:var(--line2);stroke-width:.4}
+.rfill{fill:rgba(233,169,59,.22);stroke:var(--amber);stroke-width:1.1;stroke-linejoin:round}
+.rdot{fill:var(--amber)}
+.rdot.zero{fill:var(--line2)}
+.rlab{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:baseline;gap:6px;white-space:nowrap;cursor:help}
+.rlab>b{font:600 12px/1 inherit;letter-spacing:.09em;text-transform:uppercase;color:var(--dim)}
+.rlab>i{font:600 13px/1 var(--mono,monospace);font-style:normal;color:var(--amber)}
+.rlab:hover>.sttip,.rlab:focus-within>.sttip{opacity:1;visibility:visible}
+.rlab .sttip{bottom:auto;top:calc(100% + 8px)}
+.rlab.ri1 .sttip,.rlab.ri2 .sttip{left:auto;right:0;transform:none}
+.rlab.ri3 .sttip,.rlab.ri4 .sttip{left:0;transform:none}
+.rlab.ri2 .sttip,.rlab.ri3 .sttip{top:auto;bottom:calc(100% + 8px)}
 .avfoot{padding:10px 16px;border-top:1px solid var(--line2);font-size:12px;color:var(--dim)}
-@media (max-width:560px){.strow{grid-template-columns:96px 1fr 20px}.sttip{width:210px}}
+@media (max-width:560px){.sttip{width:200px}.rlab>b{font-size:10px;letter-spacing:.05em}.radar{max-width:320px}}
 .cardfoot{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:6px 18px 18px}
 .barcode{height:36px;width:min(220px,50%);opacity:.8;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 8px,var(--ink) 8px 11px,transparent 11px 13px)}
 .stamp{font:700 30px var(--display);letter-spacing:.08em;color:rgba(232,70,58,.9);border:3px solid currentColor;padding:2px 14px;transform:rotate(-6deg);box-shadow:inset 0 0 0 2px rgba(7,11,8,.9),inset 0 0 0 3px currentColor;text-transform:uppercase;white-space:nowrap}
@@ -1413,10 +1420,25 @@ function starBar(n){
   }
   return s+'</div>';
 }
-function statBar(p,row){
-  var v=stv(p,row[0]),s='<div class="strow"><span class="stn">'+esc(row[1])+'</span><span class="stbar" role="img" aria-label="'+esc(row[1])+': '+v+' de 5">';
-  for(var i=1;i<=5;i++)s+='<i class="'+(i<=v?'on':'')+'"></i>';
-  return s+'</span><span class="stv">'+v+'</span><span class="sttip"><b>'+esc(row[1])+'</b>'+esc(row[2])+'</span></div>';
+var RPOS=[[50,5],[93,37],[77,89],[23,89],[7,37]];
+function rpt(i,f){var a=(-90+i*72)*Math.PI/180,r=34*f;return [50+r*Math.cos(a),52+r*Math.sin(a)]}
+function statRadar(p){
+  var i,j,pts,g='';
+  for(j=1;j<=5;j++){
+    pts=[];for(i=0;i<5;i++)pts.push(rpt(i,j/5).map(function(n){return n.toFixed(1)}).join(','));
+    g+='<polygon class="rring" points="'+pts.join(' ')+'"/>';
+  }
+  for(i=0;i<5;i++){var e=rpt(i,1);g+='<line class="raxis" x1="50" y1="52" x2="'+e[0].toFixed(1)+'" y2="'+e[1].toFixed(1)+'"/>'}
+  var vals=STATL.map(function(r){return stv(p,r[0])}),tot=0;
+  pts=[];for(i=0;i<5;i++){tot+=vals[i];pts.push(rpt(i,Math.max(vals[i],0.001)/5).map(function(n){return n.toFixed(1)}).join(','))}
+  g+=tot?'<polygon class="rfill" points="'+pts.join(' ')+'"/>':'';
+  for(i=0;i<5;i++){var d=rpt(i,vals[i]/5);g+='<circle class="rdot'+(vals[i]?'':' zero')+'" cx="'+d[0].toFixed(1)+'" cy="'+d[1].toFixed(1)+'" r="1.5"/>'}
+  var h='<div class="radar"><svg viewBox="0 0 100 104" role="img" aria-label="Leitura da habilidade: '+STATL.map(function(r,k){return r[1]+' '+vals[k]}).join(', ')+'">'+g+'</svg>';
+  STATL.forEach(function(r,k){
+    h+='<span class="rlab ri'+k+'" style="left:'+RPOS[k][0]+'%;top:'+RPOS[k][1]+'%"><b>'+esc(r[1])+'</b><i>'+vals[k]+'</i>'+
+       '<span class="sttip"><b>'+esc(r[1])+' · '+vals[k]+' de 5</b>'+esc(r[2])+'</span></span>';
+  });
+  return h+'</div>';
 }
 function avalPanel(p){
   var k=kl(p),n=Math.max(0,Math.min(5,+p.wanted||0));
@@ -1427,7 +1449,7 @@ function avalPanel(p){
      '<em>'+esc(KLASSL[k][0])+'</em></div>';
   h+='<div class="avw"><span class="lbl">Nível de procurado</span>'+starBar(n)+'<em class="wlab w'+n+'">'+esc(wantL(n))+'</em>'+
      '<p class="small muted avd">'+esc(WANTD[n])+'</p></div>';
-  h+='<div class="avs"><span class="lbl">Leitura da habilidade</span>'+STATL.map(function(r){return statBar(p,r)}).join('')+'</div>';
+  h+='<div class="avs"><span class="lbl">Leitura da habilidade</span>'+statRadar(p)+'</div>';
   return h+'</div><div class="avfoot">Você lê, não altera. Quem move estes números é o Mestre.</div></section>';
 }
 function badge(p,editable){
