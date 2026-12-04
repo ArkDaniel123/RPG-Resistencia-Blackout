@@ -222,6 +222,16 @@ button.ph{border:0;padding:0;cursor:zoom-in;display:block;width:100%}
 .rlab.ri1 .sttip,.rlab.ri2 .sttip{left:auto;right:0;transform:none}
 .rlab.ri3 .sttip,.rlab.ri4 .sttip{left:0;transform:none}
 .rlab.ri2 .sttip,.rlab.ri3 .sttip{top:auto;bottom:calc(100% + 8px)}
+.folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-top:14px}
+.folder{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:12px;width:100%;padding:14px;text-align:left;background:rgba(255,255,255,.015);border:1px solid var(--line2);color:var(--txt);cursor:pointer;transition:border-color .12s,background .12s}
+.folder:hover,.folder:focus-visible{border-color:var(--amber);background:rgba(233,169,59,.06)}
+.folder .fic{display:grid;place-items:center}
+.folder .fic .ic{width:26px;height:26px;color:var(--amber)}
+.folder .ft{display:grid;gap:3px;min-width:0}
+.folder .ft strong{font-size:14px;letter-spacing:.04em}
+.folder .ft em{font-style:normal;font-size:12px;line-height:1.35;color:var(--dim)}
+.folder .fn{font:600 15px/1 var(--mono,monospace);color:var(--amber);padding-left:8px}
+.folder.vazia .fic .ic,.folder.vazia .fn{color:var(--dim)}
 .avfoot{padding:10px 16px;border-top:1px solid var(--line2);font-size:12px;color:var(--dim)}
 @media (max-width:560px){.sttip{width:200px}.rlab>b{font-size:10px;letter-spacing:.05em}.radar{max-width:320px}}
 .cardfoot{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:6px 18px 18px}
@@ -882,6 +892,17 @@ var STAGES=['???','Rumor','Parcial','Completo'];
 var STATUSES=['Livre','Trabalhando','Em missão','Foragido','Ferido','Preso'];
 var STATUS_CLS={'Livre':'ok','Trabalhando':'warn','Em missão':'info','Foragido':'warn','Ferido':'bad','Preso':'bad'};
 var KINDS={item:'Item',fragmento:'Fragmento',registro:'Registro'};
+var GRPS=[
+  ['cobaia','Cobaias','Pessoas conscientes, com nome e ficha. Gente que o Projeto transformou em número.'],
+  ['anomalo','Anômalos','O que deixou de ser pessoa. Entram em cena como ameaça, não como personagem.'],
+  ['blackout','Soldados Blackout','Operadores, pelotões e quem carrega a farda que caça vertentes.'],
+  ['governo','Governo','Gabinete, comando e quem assina as ordens sem nunca aparecer.'],
+  ['ciencia','Cientistas','Quem conduz os protocolos, assina os laudos e escolhe quem vira cobaia.'],
+  ['jogador','Jogadores','As fichas da mesa. Uma por operador em campanha.'],
+  ['outros','Outros','Credenciais, fragmentos, locais e tudo que não é ficha de alguém.']
+];
+function grpL(g){for(var i=0;i<GRPS.length;i++)if(GRPS[i][0]===g)return GRPS[i];return GRPS[GRPS.length-1]}
+function grpOf(x){var g=String((x&&x.grp)||'outros');return grpL(g)[0]}
 var CATS={pessoa:'Pessoal',ciencia:'Pesquisa',experimento:'Experimento',contencao:'Contenção',confidencial:'Confidencial',ultrassecreto:'Ultrassecreto',local:'Local',documento:'Documento'};
 var CAT_ICON={pessoa:'f-pessoal',ciencia:'f-pesquisa',experimento:'f-experimento',contencao:'f-contencao',confidencial:'f-confidencial',ultrassecreto:'f-ultrassecreto',local:'y-localizacao',documento:'t-relatorio'};
 var ELEMENTS=['Fogo (Pirocinese)','Água (Hidrocinese)','Terra (Geocinese)','Ar / Vento (Aerocinese)','Gelo (Criocinese)','Eletricidade / Raio (Eletrocinese)','Magma / Lava','Areia','Lama','Poeira / Cinzas','Vapor / Névoa','Fumaça','Plantas / Natureza (Fitocinese)','Madeira (Dendrocinese)','Metal (Metalocinese)','Cristal / Minerais','Vidro','Ossos (Osteocinese)','Clima / Tempestade (Atmocinese)','Som / Vibração (Acusticinese / Sismocinese)','Luz (Fotocinese)','Sombra / Trevas (Umbrocinese)','Magnetismo (Magnetocinese)','Gravidade (Gravitocinese)','Plasma / Energia','Radiação / Nuclear','Ácido','Veneno / Toxinas','Éter / Vazio','Espaço / Dimensional'];
@@ -950,6 +971,7 @@ var UI={
   bag:'<path d="M6 8h12l1 12H5z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
   file:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
   folder:'<path d="M3 7h6l2 2h10v10H3z"/>',
+  left:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
   book:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',
   mail:'<rect x="3" y="5" width="18" height="14"/><path d="M3 7l9 7 9-7"/>',
   people:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.5-4 3-6 6-6s5.5 2 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14c3 .2 4.6 2 5 5"/>',
@@ -1072,7 +1094,7 @@ function seed(){
 
 /* ---------- estado ---------- */
 var S=load()||seed();
-var ui={user:null,pick:null,tab:'ficha',adm:'jogadores',sel:null,viewAs:null,fresh:null,cat:'todos',open:null,pend:{},err:'',signup:false,sign:null,menu:false,feedOpen:null,chat:null,chatOpen:false,introSkip:false,showIntro:false,att:null,draft:'',crop:null,focusComp:false,dl:null};
+var ui={user:null,pick:null,tab:'ficha',adm:'jogadores',vgrp:null,sel:null,viewAs:null,fresh:null,cat:'todos',open:null,pend:{},err:'',signup:false,sign:null,menu:false,feedOpen:null,chat:null,chatOpen:false,introSkip:false,showIntro:false,att:null,draft:'',crop:null,focusComp:false,dl:null};
 if(!S.mural)S.mural={it:{},ln:{}};
 if(!S.trof)S.trof=[];
 S.players.forEach(function(q){if(!q.trof)q.trof=[]});
@@ -1122,8 +1144,8 @@ function badMail(e){var m=(e&&(e.message||e.msg||e.error_description))||'';retur
 /* ---- linha <-> objeto ---- */
 function toPlayer(r){return {id:r.id,username:r.username,name:r.name,age:r.age||'',photo:r.photo||null,bio:r.bio||'',activity:r.activity||'',status:r.status||'Trabalhando',wanted:r.wanted||0,num:r.num||'',hue:r.hue||0,access:r.access||1,role:r.role||'',doses:r.doses||0,skills:r.skills||[],claims:r.claims||[],power:r.main_skill||'',elem:r.element||'',klass:r.klass||'E',stats:r.stats||{},trof:r.trof||[],intro:!!r.intro,active:r.active!==false,master:!!r.is_master}}
 function fromPlayer(p){return {id:p.id,username:p.username,name:p.name,age:String(p.age||''),photo:p.photo||null,bio:p.bio||'',activity:p.activity||'',status:p.status||'Trabalhando',wanted:+p.wanted||0,num:p.num||'',hue:+p.hue||0,access:+p.access||1,role:p.role||'',doses:+p.doses||0,skills:p.skills||[],claims:p.claims||[],main_skill:p.power||'',element:p.elem||'',klass:p.klass||'E',stats:p.stats||{},trof:p.trof||[],intro:!!p.intro,active:p.active!==false,is_master:!!p.master}}
-function toItem(r){return {id:r.id,owner:r.owner||'vault',origin:r.origin||'mestre',by:r.by_name||'',name:r.name,kind:r.kind||'item',cat:r.cat||'documento',icon:r.icon||'doc',stage:r.stage||1,rumor:r.rumor||'',partial:r.partial||'',full:r.full_text||'',img:r.img||null,doc:r.doc||null,locks:r.locks||[]}}
-function fromItem(x){return {id:x.id,owner:(x.owner==='vault'||!x.owner)?null:x.owner,origin:x.origin||'mestre',by_name:x.by||'',name:x.name,kind:x.kind,cat:x.cat,icon:x.icon,stage:+x.stage||1,rumor:x.rumor||'',partial:x.partial||'',full_text:x.full||'',img:x.img||null,doc:x.doc||null,locks:x.locks||[]}}
+function toItem(r){return {id:r.id,owner:r.owner||'vault',origin:r.origin||'mestre',by:r.by_name||'',name:r.name,kind:r.kind||'item',cat:r.cat||'documento',icon:r.icon||'doc',grp:r.grp||'outros',stage:r.stage||1,rumor:r.rumor||'',partial:r.partial||'',full:r.full_text||'',img:r.img||null,doc:r.doc||null,locks:r.locks||[]}}
+function fromItem(x){return {id:x.id,owner:(x.owner==='vault'||!x.owner)?null:x.owner,origin:x.origin||'mestre',by_name:x.by||'',name:x.name,kind:x.kind,cat:x.cat,icon:x.icon,grp:x.grp||'outros',stage:+x.stage||1,rumor:x.rumor||'',partial:x.partial||'',full_text:x.full||'',img:x.img||null,doc:x.doc||null,locks:x.locks||[]}}
 function toLetter(r){return {id:r.id,to:r.to_player,dir:r.dir||'out',from:r.from_name||'',kind:'secreta',title:r.title||'',body:r.body||'',img:r.img||null,att:r.att||null,read:!!r.read,ts:Number(r.ts)||0}}
 function fromLetter(l){return {id:l.id,to_player:l.to,dir:l.dir||'out',from_name:l.from||'',title:l.title||'',body:l.body||'',img:l.img||null,att:l.att||null,read:!!l.read,ts:l.ts||Date.now()}}
 function toUniq(r){return {id:r.id,ord:Number(r.ord)||0,name:r.name||'',img:r.img||null,diff:r.diff||'maxima',descr:r.descr||'',effect:r.effect||'',loc:r.loc||'',bearer:r.bearer||'',holder:r.holder||'',ts:Number(r.ts)||0}}
@@ -1893,7 +1915,24 @@ function admTrof(){
 }
 function admVault(){
   var items=S.items.filter(function(x){return x.owner==='vault'});
-  return box('vault','Cofre do Mestre','<button class="btn sm primary" data-act="new-item" data-id="vault">'+ic('plus')+'Criar</button>','<div class="small muted">Itens e registros que nenhum jogador tem. Só você enxerga esta lista.</div>'+(items.length?items.map(function(x){return itemRow(x,'<button class="btn sm primary" data-act="give" data-id="'+x.id+'">'+ic('gift')+'Dar a…</button>')}).join(''):'<div class="empty-note">O cofre está vazio.</div>'));
+  var criar='<button class="btn sm primary" data-act="new-item" data-id="vault">'+ic('plus')+'Criar</button>';
+  if(!ui.vgrp){
+    var h='<div class="small muted">Itens e registros que nenhum jogador tem. Só você enxerga esta lista.</div>';
+    h+='<div class="folders">'+GRPS.map(function(g){
+      var n=items.filter(function(x){return grpOf(x)===g[0]}).length;
+      return '<button class="folder'+(n?'':' vazia')+'" data-act="vgrp" data-id="'+g[0]+'">'+
+        '<span class="fic">'+ic('folder')+'</span>'+
+        '<span class="ft"><strong>'+esc(g[1])+'</strong><em>'+esc(g[2])+'</em></span>'+
+        '<span class="fn">'+n+'</span></button>';
+    }).join('')+'</div>';
+    return box('vault','Cofre do Mestre',criar,h);
+  }
+  var g=grpL(ui.vgrp),list=items.filter(function(x){return grpOf(x)===g[0]});
+  var volta='<button class="btn sm" data-act="vback">'+ic('left')+'Todas as pastas</button>';
+  return box('vault','Cofre · '+g[1],volta+criar,
+    '<div class="small muted">'+esc(g[2])+'</div>'+
+    (list.length?list.map(function(x){return itemRow(x,'<button class="btn sm primary" data-act="give" data-id="'+x.id+'">'+ic('gift')+'Dar a…</button>')}).join('')
+               :'<div class="empty-note">Nenhuma ficha nesta pasta ainda.</div>'));
 }
 function admLog(){
   return box('log','Registro de atividade','<button class="btn sm" data-act="reset">Restaurar dados de exemplo</button>',S.log.slice(0,80).map(function(l){return '<div class="logline"><time>'+fmt(l.ts)+'</time><span>'+esc(l.text)+'</span></div>'}).join(''));
@@ -2024,6 +2063,7 @@ function itemForm(item,ownerId){
   var b='<form class="stack" data-form="item" data-id="'+(item?item.id:'')+'" data-owner="'+esc(ownerId||'vault')+'">'+
     '<div class="two">'+field('name','Nome',inp('name',x.name,'required'))+field('kind','Tipo',sel('kind',Object.keys(KINDS).map(function(k){return [k,KINDS[k]]}),x.kind))+'</div>'+
     '<div class="two">'+field('cat','Categoria (registros)',sel('cat',Object.keys(CATS).map(function(k){return [k,CATS[k]]}),x.cat||'documento'))+field('icon','Ícone',iconSelect('icon',x.icon))+'</div>'+
+    field('grp','Pasta do cofre',sel('grp',GRPS.map(function(g){return [g[0],g[1]]}),x.grp||'outros'),'Onde esta ficha fica guardada no Cofre do Mestre.')+
     field('stage','Estágio atual',sel('stage',STAGES.map(function(s,i){return [i,s]}),x.stage))+
     imgField('img',x.img,'Imagem da ficha (aparece borrada no Rumor e nítida no Parcial)')+
     docField(x.doc,'Ficha em texto (.txt)','O mesmo conteúdo em texto, para o jogador ler, copiar e resumir. Aparece a partir do Parcial, junto com a imagem nítida.')+
@@ -2694,7 +2734,7 @@ document.addEventListener('click',function(e){
   if(a==='feed'){ui.feedOpen=!ui.feedOpen;render();return}
   if(a==='tab'){ui.tab=id;ui.menu=false;if(id!=='atos')ui.ato=null;render();return}
   if(a==='cat'){ui.cat=id;render();return}
-  if(a==='adm'){ui.adm=id;ui.menu=false;if(id!=='chat')ui.chatOpen=false;if(id!=='atos')ui.ato=null;render();return}
+  if(a==='adm'){ui.adm=id;ui.vgrp=null;ui.menu=false;if(id!=='chat')ui.chatOpen=false;if(id!=='atos')ui.ato=null;render();return}
   if(a==='sel'){ui.sel=id;render();return}
   if(a==='view-as'){ui.viewAs=id;ui.introSkip=false;ui.tab='ficha';render();try{window.scrollTo(0,0)}catch(x){}return}
   if(a==='exit-view'){ui.viewAs=null;setModal(null);render();return}
@@ -2878,6 +2918,8 @@ document.addEventListener('click',function(e){
     save();setModal(null);render();toast('Ficha excluída.');
     return}
   if(a==='toggle-active'){var p=pl(id);p.active=!p.active;addLog(p.name+(p.active?' voltou à campanha.':' saiu da campanha e agora é NPC.'));save();render();toast(p.active?'Jogador de volta à campanha.':'Agora é NPC. Os itens continuam com ele.');return}
+  if(a==='vgrp'){ui.vgrp=id;render();return}
+  if(a==='vback'){ui.vgrp=null;render();return}
   if(a==='new-item'){itemForm(null,id);return}
   if(a==='edit-item'){var x=it(id);itemForm(x,x.owner);return}
   if(a==='official'){var o=it(id);o.origin='mestre';addLog('Mestre oficializou "'+o.name+'".');save();render();toast('Item oficializado. O jogador não pode mais editá-lo.');return}
@@ -3284,7 +3326,7 @@ document.addEventListener('submit',function(e){
   if(kind==='item'){
     var inm=String(fd.get('name')||'').trim();if(!inm){err('Informe o nome do item.');return}
     var cur=id?it(id):null;
-    var vals2={name:inm,kind:fd.get('kind'),cat:fd.get('cat'),icon:fd.get('icon'),img:pendImg('img',cur?cur.img:null),doc:pendDoc(cur?cur.doc:null),stage:Number(fd.get('stage'))||0,rumor:fd.get('rumor'),partial:fd.get('partial'),full:fd.get('full'),locks:parseLocks(fd)};
+    var vals2={name:inm,kind:fd.get('kind'),cat:fd.get('cat'),icon:fd.get('icon'),grp:String(fd.get('grp')||'outros'),img:pendImg('img',cur?cur.img:null),doc:pendDoc(cur?cur.doc:null),stage:Number(fd.get('stage'))||0,rumor:fd.get('rumor'),partial:fd.get('partial'),full:fd.get('full'),locks:parseLocks(fd)};
     if(cur){Object.keys(vals2).forEach(function(k){cur[k]=vals2[k]});addLog('Item "'+cur.name+'" editado.')}
     else{var owner=f.getAttribute('data-owner')||'vault';var ni2={id:uid('i'),owner:owner,origin:'mestre'};Object.keys(vals2).forEach(function(k){ni2[k]=vals2[k]});S.items.push(ni2);addLog('Item "'+ni2.name+'" criado'+(owner==='vault'?' no cofre.':' para '+pl(owner).name+'.'))}
     if(save()){setModal(null);render();toast('Item salvo.')}return;
