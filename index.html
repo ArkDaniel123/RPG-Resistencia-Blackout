@@ -222,6 +222,18 @@ button.ph{border:0;padding:0;cursor:zoom-in;display:block;width:100%}
 .rlab.ri1 .sttip,.rlab.ri2 .sttip{left:auto;right:0;transform:none}
 .rlab.ri3 .sttip,.rlab.ri4 .sttip{left:0;transform:none}
 .rlab.ri2 .sttip,.rlab.ri3 .sttip{top:auto;bottom:calc(100% + 8px)}
+.chans{display:grid;gap:8px}
+.chanrow{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:12px;width:100%;padding:11px 12px;text-align:left;background:rgba(255,255,255,.015);border:1px solid var(--line2);color:var(--txt);cursor:pointer}
+.chanrow:hover,.chanrow:focus-visible{border-color:var(--amber);background:rgba(233,169,59,.06)}
+.cav{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--line2);border-radius:50%;background:rgba(0,0,0,.25)}
+.cav .ic{width:20px;height:20px;color:var(--amber)}
+.chanrow .ct{display:grid;gap:2px;min-width:0}
+.chanrow .ct strong{font-size:14px}
+.chanrow .ct em{font-style:normal;font-size:12px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cnao{min-width:22px;height:22px;display:grid;place-items:center;padding:0 6px;border-radius:11px;background:var(--amber);color:#0d140e;font:700 12px/1 var(--mono,monospace)}
+.chanhead{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line2)}
+.chanhead .cav{width:30px;height:30px}
+.chanhead .cav .ic{width:16px;height:16px}
 .folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-top:14px}
 .folder{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:12px;width:100%;padding:14px;text-align:left;background:rgba(255,255,255,.015);border:1px solid var(--line2);color:var(--txt);cursor:pointer;transition:border-color .12s,background .12s}
 .folder:hover,.folder:focus-visible{border-color:var(--amber);background:rgba(233,169,59,.06)}
@@ -951,9 +963,24 @@ function hhmm(ts){try{return new Date(ts).toLocaleTimeString('pt-BR',{hour:'2-di
 function dayOf(ts){try{return new Date(ts).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'})}catch(e){return ''}}
 function kb(n){n=Number(n)||0;return n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB'}
 function dirOf(l){return l.dir||'out'}
-function thread(pid){return S.letters.filter(function(l){return l.to===pid}).sort(function(a,b){return a.ts-b.ts})}
+var CHANIC=[['vault','Mestre / instalação'],['users','Família'],['people','Pessoa'],['mail','Correio'],['news','Imprensa'],['skull','Desconhecido'],['flask','Laboratório'],['star','Outro']];
+function chanOf(l){return l.chan||'Mestre'}
+function thread(pid,ch){return S.letters.filter(function(l){return l.to===pid&&(!ch||chanOf(l)===ch)}).sort(function(a,b){return a.ts-b.ts})}
+function chans(pid){
+  var mapa={},ord=[];
+  S.letters.filter(function(l){return l.to===pid}).sort(function(a,b){return a.ts-b.ts}).forEach(function(l){
+    var c=chanOf(l);
+    if(!mapa[c]){mapa[c]={nome:c,icon:l.cicon||'vault',ts:0,nao:0,ult:''};ord.push(c)}
+    mapa[c].icon=l.cicon||mapa[c].icon;
+    mapa[c].ts=Math.max(mapa[c].ts,l.ts);
+    mapa[c].ult=l.body||(l.att?'Anexo':'');
+    if(dirOf(l)==='out'&&!l.read)mapa[c].nao++;
+  });
+  if(!mapa.Mestre){mapa.Mestre={nome:'Mestre',icon:'vault',ts:0,nao:0,ult:''};ord.unshift('Mestre')}
+  return ord.map(function(c){return mapa[c]}).sort(function(a,b){return b.ts-a.ts});
+}
 function attOf(l){return l.att||(l.img?{t:'img',d:l.img,n:'',s:0}:null)}
-function markRead(pid,dir){var ch=false;S.letters.forEach(function(l){if(l.to===pid&&dirOf(l)===dir&&!l.read){l.read=true;ch=true}});if(ch)save()}
+function markRead(pid,dir,cn){var ch=false;S.letters.forEach(function(l){if(l.to===pid&&dirOf(l)===dir&&(!cn||chanOf(l)===cn)&&!l.read){l.read=true;ch=true}});if(ch)save()}
 function fmt(ts){try{return new Date(ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
 function norm(s){return String(s||'').trim().toLowerCase()}
 function nl(s){return esc(s).replace(/\n/g,'<br>')}
@@ -1099,7 +1126,7 @@ function seed(){
 
 /* ---------- estado ---------- */
 var S=load()||seed();
-var ui={user:null,pick:null,tab:'ficha',adm:'jogadores',vgrp:null,sel:null,viewAs:null,fresh:null,cat:'todos',open:null,pend:{},err:'',signup:false,sign:null,menu:false,feedOpen:null,chat:null,chatOpen:false,introSkip:false,showIntro:false,att:null,draft:'',crop:null,focusComp:false,dl:null};
+var ui={user:null,pick:null,tab:'ficha',adm:'jogadores',vgrp:null,chan:null,sel:null,viewAs:null,fresh:null,cat:'todos',open:null,pend:{},err:'',signup:false,sign:null,menu:false,feedOpen:null,chat:null,chatOpen:false,introSkip:false,showIntro:false,att:null,draft:'',crop:null,focusComp:false,dl:null};
 if(!S.mural)S.mural={it:{},ln:{}};
 if(!S.trof)S.trof=[];
 S.players.forEach(function(q){if(!q.trof)q.trof=[]});
@@ -1151,8 +1178,8 @@ function toPlayer(r){return {id:r.id,username:r.username,name:r.name,age:r.age||
 function fromPlayer(p){return {id:p.id,username:p.username,name:p.name,age:String(p.age||''),photo:p.photo||null,bio:p.bio||'',activity:p.activity||'',status:p.status||'Trabalhando',wanted:+p.wanted||0,num:p.num||'',hue:+p.hue||0,access:+p.access||1,role:p.role||'',doses:+p.doses||0,skills:p.skills||[],claims:p.claims||[],main_skill:p.power||'',element:p.elem||'',klass:p.klass||'E',stats:p.stats||{},trof:p.trof||[],intro:!!p.intro,active:p.active!==false,is_master:!!p.master}}
 function toItem(r){return {id:r.id,owner:r.owner||'vault',origin:r.origin||'mestre',by:r.by_name||'',name:r.name,kind:r.kind||'item',cat:r.cat||'documento',icon:r.icon||'doc',grp:r.grp||'outros',stage:r.stage||1,rumor:r.rumor||'',partial:r.partial||'',full:r.full_text||'',img:r.img||null,doc:r.doc||null,shared:r.shared||[],locks:r.locks||[]}}
 function fromItem(x){return {id:x.id,owner:(x.owner==='vault'||!x.owner)?null:x.owner,origin:x.origin||'mestre',by_name:x.by||'',name:x.name,kind:x.kind,cat:x.cat,icon:x.icon,grp:x.grp||'outros',stage:+x.stage||1,rumor:x.rumor||'',partial:x.partial||'',full_text:x.full||'',img:x.img||null,doc:x.doc||null,shared:x.shared||[],locks:x.locks||[]}}
-function toLetter(r){return {id:r.id,to:r.to_player,dir:r.dir||'out',from:r.from_name||'',kind:'secreta',title:r.title||'',body:r.body||'',img:r.img||null,att:r.att||null,read:!!r.read,ts:Number(r.ts)||0}}
-function fromLetter(l){return {id:l.id,to_player:l.to,dir:l.dir||'out',from_name:l.from||'',title:l.title||'',body:l.body||'',img:l.img||null,att:l.att||null,read:!!l.read,ts:l.ts||Date.now()}}
+function toLetter(r){return {id:r.id,to:r.to_player,dir:r.dir||'out',from:r.from_name||'',chan:r.chan||'Mestre',cicon:r.cicon||'vault',kind:'secreta',title:r.title||'',body:r.body||'',img:r.img||null,att:r.att||null,read:!!r.read,ts:Number(r.ts)||0}}
+function fromLetter(l){return {id:l.id,to_player:l.to,dir:l.dir||'out',from_name:l.from||'',chan:l.chan||'Mestre',cicon:l.cicon||'vault',title:l.title||'',body:l.body||'',img:l.img||null,att:l.att||null,read:!!l.read,ts:l.ts||Date.now()}}
 function toUniq(r){return {id:r.id,ord:Number(r.ord)||0,name:r.name||'',img:r.img||null,diff:r.diff||'maxima',descr:r.descr||'',effect:r.effect||'',loc:r.loc||'',bearer:r.bearer||'',holder:r.holder||'',ts:Number(r.ts)||0}}
 function fromUniq(u){return {id:u.id,ord:u.ord||0,name:u.name||'',img:u.img||null,diff:u.diff||'maxima',descr:u.descr||'',effect:u.effect||'',loc:u.loc||'',bearer:u.bearer||'',holder:u.holder||'',ts:u.ts||Date.now()}}
 function toAct(r){return {id:r.id,ord:Number(r.ord)||0,code:r.code||'',title:r.title||'',dateline:r.dateline||'',body:r.body||'',state:r.state||'locked',ts:Number(r.ts)||0}}
@@ -1556,8 +1583,18 @@ function attHtml(l){
   if(a.t==='audio')return '<audio controls preload="none" src="'+esc(a.d)+'"></audio>';
   return '<button type="button" class="file" data-act="open-file" data-id="'+l.id+'">'+ic('file')+'<span><b>'+esc(a.n||'Arquivo')+'</b><i>'+kb(a.s)+'</i></span></button>';
 }
+function chanList(pid,asAdmin){
+  var cs=chans(pid);
+  return '<div class="chans">'+cs.map(function(c){
+    return '<button class="chanrow" data-act="chan" data-id="'+esc(c.nome)+'">'+
+      '<span class="cav">'+ic(c.icon)+'</span>'+
+      '<span class="ct"><strong>'+esc(c.nome)+'</strong><em>'+esc((c.ult||'Nenhuma mensagem ainda.').slice(0,70))+'</em></span>'+
+      (c.nao?'<span class="cnao">'+c.nao+'</span>':'')+'</button>';
+  }).join('')+'</div>'+(asAdmin?'<div class="row" style="margin-top:12px"><button class="btn sm" data-act="chan-novo">'+ic('plus')+'Novo contato</button></div>':'');
+}
 function chatPanel(pid,asAdmin){
-  var ls=thread(pid),h='<div class="thread">',day='';
+  var ch=ui.chan||'Mestre',cur=chans(pid).filter(function(c){return c.nome===ch})[0];
+  var ls=thread(pid,ch),h='<div class="chanhead"><button class="btn sm" data-act="chan-back">'+ic('left')+'Contatos</button><span class="cav">'+ic(cur?cur.icon:'vault')+'</span><strong>'+esc(ch)+'</strong></div><div class="thread">',day='';
   if(!ls.length)h+='<div class="empty-note">Nenhuma mensagem ainda. Escreva a primeira aqui embaixo.</div>';
   ls.forEach(function(l){
     var d=dayOf(l.ts);if(d!==day){day=d;h+='<div class="day">'+esc(d)+'</div>'}
@@ -1569,7 +1606,7 @@ function chatPanel(pid,asAdmin){
 }
 function composer(pid){
   var a=ui.att;
-  return '<form class="comp" data-form="chat" data-id="'+pid+'">'+
+  return '<form class="comp" data-form="chat" data-id="'+pid+'"><input type="hidden" name="chan" value="'+esc(ui.chan||'Mestre')+'">'+
     (a?'<div class="attchip">'+(a.t==='img'?'<img alt="" src="'+esc(a.d)+'">':ic(a.t==='audio'?'mic':'file'))+'<span class="gr">'+esc(a.n||(a.t==='img'?'Imagem':'Arquivo'))+' · '+kb(a.s)+'</span><button type="button" class="btn sm" data-act="att-clear">Remover</button></div>':'')+
     '<textarea class="in" id="comp" name="text" data-draft placeholder="Escreva uma mensagem…" maxlength="1500">'+esc(ui.draft||'')+'</textarea>'+
     '<div class="ctools">'+
@@ -1594,7 +1631,7 @@ function admChat(){
   var h='<div class="chat'+(ui.chatOpen?' open':'')+'"><div class="convo">'+convoList()+'</div><div class="pane">';
   if(!p)return h+'<div class="empty-note">Nenhum jogador ainda.</div></div></div>';
   h+='<div class="chead"><button class="btn sm backb" data-act="chat-back">'+ic('out')+'<span class="lbl2">Voltar</span></button>'+avatar(p)+'<div class="gr"><strong>'+esc(p.name)+'</strong><div class="small muted"><i class="sdot '+(STATUS_CLS[p.status]||'info')+'"></i>'+esc(p.status)+' · Nível '+(p.access||1)+'</div></div><button class="btn sm" data-act="open-ficha" data-id="'+p.id+'">'+ic('id')+'<span class="lbl2">Ver ficha</span></button></div>';
-  return h+chatPanel(p.id,true)+'</div></div>';
+  return h+(ui.chan?chatPanel(p.id,true):chanList(p.id,true))+'</div></div>';
 }
 function entryCard(n){
   return '<button class="entry" data-act="edit-note" data-id="'+n.id+'"><div><div class="row spread"><h3 style="font-size:18px">'+esc(n.title||'Sem título')+'</h3><span class="small muted mono">'+fmt(n.ts)+'</span></div><p>'+esc(n.text)+'</p></div>'+(n.img?'<div class="ph"><img alt="" src="'+esc(n.img)+'"></div>':'')+'</button>';
@@ -1827,7 +1864,7 @@ function playerScreen(pid){
   if(P0&&(ui.showIntro||(!P0.intro&&!ui.introSkip)))return introScreen(P0,!!ui.showIntro);
   var V=playerView(pid),m=V.me;
   var bag=V.items.filter(function(x){return x.kind!=='registro'}),recs=V.items.filter(function(x){return x.kind==='registro'});
-  if(ui.tab==='mensagens')markRead(pid,'out');
+  if(ui.tab==='mensagens'&&ui.chan)markRead(pid,'out',ui.chan);
   var unread=V.letters.filter(function(l){return dirOf(l)==='out'&&!l.read}).length;
   var nav=navBtn('tab','ficha','Ficha','id',ui.tab==='ficha')+navBtn('tab','mochila','Mochila','bag',ui.tab==='mochila')+navBtn('tab','registros','Registros','file',ui.tab==='registros')+navBtn('tab','diario','Diário','book',ui.tab==='diario')+navBtn('tab','mensagens','Mensagens','mail',ui.tab==='mensagens',unread)+navBtn('tab','trofeus','Troféus','star',ui.tab==='trofeus')+navBtn('tab','mapa','Mapa','map',ui.tab==='mapa')+navBtn('tab','noticias','Notícias','news',ui.tab==='noticias',newsNew())+navBtn('tab','atos','Atos','atos',ui.tab==='atos');
   var eb='// Operador · '+m.name+' · OP-'+m.num;
@@ -1866,14 +1903,14 @@ function playerScreen(pid){
   }else if(ui.tab==='atos'){
     h+=atosView();
   }else{
-    h+='<div class="ph-chat">'+pagehead(eb,'Mensagens','Conversa direta com o Mestre. Só vocês dois leem isto.','')+'</div>';
-    h+='<div class="chat solo open"><div class="pane"><div class="chead"><button class="btn sm backb" data-act="tab" data-id="ficha">'+ic('out')+'<span class="lbl2">Voltar</span></button><div class="gr"><strong>Mestre</strong><div class="small muted">Canal direto · só vocês dois leem</div></div></div>'+chatPanel(pid,false)+'</div></div>';
+    h+='<div class="ph-chat">'+pagehead(eb,'Mensagens',ui.chan?'Conversa reservada. Só você e quem está do outro lado leem isto.':'Suas conversas. Cada contato tem a sua.','')+'</div>';
+    h+='<div class="chat solo open"><div class="pane"><div class="chead"><button class="btn sm backb" data-act="tab" data-id="ficha">'+ic('out')+'<span class="lbl2">Voltar</span></button><div class="gr"><strong>'+esc(ui.chan||'Contatos')+'</strong><div class="small muted">'+(ui.chan?'Canal reservado':'Toque em um contato para abrir')+'</div></div></div>'+(ui.chan?chatPanel(pid,false):chanList(pid,false))+'</div></div>';
   }
   return layout(nav,h,(ui.tab==='mapa'||ui.tab==='atos')?'wide':true,'',TABL[ui.tab]);
 }
 
 function adminScreen(){
-  if(ui.adm==='chat'){if(!ui.chat||!pl(ui.chat))ui.chat=S.players.length?S.players[0].id:null;if(ui.chat)markRead(ui.chat,'in')}
+  if(ui.adm==='chat'){if(!ui.chat||!pl(ui.chat))ui.chat=S.players.length?S.players[0].id:null;if(ui.chat&&ui.chan)markRead(ui.chat,'in')}
   var unIn=S.letters.filter(function(l){return dirOf(l)==='in'&&!l.read}).length;
   var nav=navBtn('adm','jogadores','Operadores','people',ui.adm==='jogadores')+navBtn('adm','cofre','Cofre do Mestre','vault',ui.adm==='cofre')+navBtn('adm','chat','Mensagens','mail',ui.adm==='chat',unIn)+navBtn('adm','trofeus','Troféus','star',ui.adm==='trofeus')+navBtn('adm','registro','Registro','log',ui.adm==='registro')+navBtn('adm','mapa','Mapa','map',ui.adm==='mapa')+navBtn('adm','noticias','Notícias','news',ui.adm==='noticias')+navBtn('adm','atos','Atos','atos',ui.adm==='atos');
   var c=camp();
@@ -2773,14 +2810,14 @@ document.addEventListener('click',function(e){
   if(a==='close'){setModal(null);return}
   if(a==='pick'){ui.pick=id;ui.err='';render();return}
   if(a==='back'){ui.pick=null;ui.err='';render();return}
-  if(a==='logout'){if(SB)sbSignOut();ui.showIntro=false;ui.signup=false;ui.user=null;ui.pick=null;ui.viewAs=null;ui.tab='ficha';ui.ato=null;MB.sel=null;MB.mode=null;ui.draft='';ui.att=null;render();return}
+  if(a==='logout'){if(SB)sbSignOut();ui.showIntro=false;ui.signup=false;ui.user=null;ui.pick=null;ui.viewAs=null;ui.tab='ficha';ui.chan=null;ui.ato=null;MB.sel=null;MB.mode=null;ui.draft='';ui.att=null;render();return}
   if(a==='menu'){ui.menu=!ui.menu;render();return}
   if(a==='feed'){ui.feedOpen=!ui.feedOpen;render();return}
-  if(a==='tab'){ui.tab=id;ui.menu=false;if(id!=='atos')ui.ato=null;render();return}
+  if(a==='tab'){if(id!=='mensagens')ui.chan=null;ui.tab=id;ui.menu=false;if(id!=='atos')ui.ato=null;render();return}
   if(a==='cat'){ui.cat=id;render();return}
-  if(a==='adm'){ui.adm=id;ui.vgrp=null;ui.menu=false;if(id!=='chat')ui.chatOpen=false;if(id!=='atos')ui.ato=null;render();return}
+  if(a==='adm'){ui.adm=id;ui.vgrp=null;ui.chan=null;ui.menu=false;if(id!=='chat')ui.chatOpen=false;if(id!=='atos')ui.ato=null;render();return}
   if(a==='sel'){ui.sel=id;render();return}
-  if(a==='view-as'){ui.viewAs=id;ui.introSkip=false;ui.tab='ficha';render();try{window.scrollTo(0,0)}catch(x){}return}
+  if(a==='view-as'){ui.viewAs=id;ui.introSkip=false;ui.tab='ficha';ui.chan=null;render();try{window.scrollTo(0,0)}catch(x){}return}
   if(a==='exit-view'){ui.viewAs=null;setModal(null);render();return}
   if(a==='img-url'){
     var uk=t.getAttribute('data-key'),ui2=document.querySelector('[data-imgurl="'+uk+'"]');
@@ -2823,7 +2860,7 @@ document.addEventListener('click',function(e){
   if(a==='img-clear'){var k=t.getAttribute('data-key');ui.pend[k]=null;if(k==='photo'){ui.crop=null;drawCrop();var zz=document.getElementById('zoom-photo');if(zz)zz.value='1';var ff=document.getElementById('f-photo');if(ff)ff.value='';return}var pv=document.getElementById('prev-'+k);if(pv)pv.textContent='Sem imagem';var fi=document.getElementById('f-'+k);if(fi)fi.value='';return}
   if(a==='zoom'){var ref=t.getAttribute('data-ref');if(!canSeeRef(ref))return;var im=imgOf(ref);if(im&&im.src)setModal(modalWrap(im.cap||'Imagem','<img alt="'+esc(im.cap||'Imagem')+'" src="'+esc(im.src)+'" style="width:100%;border:1px solid var(--line2)">'));return}
   if(a==='open'){itemModalPlayer(id);return}
-  if(a==='conv'){ui.chat=id;ui.chatOpen=true;ui.draft='';ui.att=null;markRead(id,'in');render();try{window.scrollTo(0,0)}catch(x){}return}
+  if(a==='conv'){ui.chat=id;ui.chatOpen=true;ui.chan=null;ui.draft='';ui.att=null;markRead(id,'in');render();try{window.scrollTo(0,0)}catch(x){}return}
   if(a==='chat-back'){ui.chatOpen=false;ui.draft='';ui.att=null;render();try{window.scrollTo(0,0)}catch(x){}return}
   if(a==='go-signup'){ui.signup=true;ui.err='';render();return}
   if(a==='go-login'){ui.signup=false;ui.err='';ui.crop=null;render();return}
@@ -2904,6 +2941,8 @@ document.addEventListener('click',function(e){
   if(a==='edit-note'){var n=S.notes.filter(function(x){return x.id===id})[0];if(n&&n.owner===me())noteForm(n);return}
   if(a==='del-note'){var n2=S.notes.filter(function(x){return x.id===id})[0];if(n2&&n2.owner===me()){S.notes=S.notes.filter(function(x){return x.id!==id});save();setModal(null);render();toast('Anotação apagada.')}return}
   /* ações do Mestre */
+  if(a==='chan'){ui.chan=id;render();return}
+  if(a==='chan-back'){ui.chan=null;render();return}
   if(!ui.user||ui.user.role!=='admin'||ui.viewAs)return;
   if(a==='new-player'){profileForm(null,true);return}
   if(a==='edit-player'){profileForm(pl(id),true);return}
@@ -2962,6 +3001,12 @@ document.addEventListener('click',function(e){
     save();setModal(null);render();toast('Ficha excluída.');
     return}
   if(a==='toggle-active'){var p=pl(id);p.active=!p.active;addLog(p.name+(p.active?' voltou à campanha.':' saiu da campanha e agora é NPC.'));save();render();toast(p.active?'Jogador de volta à campanha.':'Agora é NPC. Os itens continuam com ele.');return}
+  if(a==='chan-novo'){
+    setModal(modalWrap('Novo contato','<form class="stack" data-form="chan-novo">'+
+      field('cn','Nome que o jogador vê','<input class="in" id="cn" name="cn" maxlength="40" placeholder="Pai e mãe" required>','Aparece como se fosse outra pessoa falando, não o Mestre.')+
+      field('ci','Ícone',sel('ci',CHANIC.map(function(k){return [k[0],k[1]]}),'users'))+
+      '<div class="row"><button class="btn primary" type="submit">Abrir conversa</button><button type="button" class="btn" data-act="close">Cancelar</button></div></form>'));
+    return}
   if(a==='vgrp'){ui.vgrp=id;render();return}
   if(a==='vback'){ui.vgrp=null;render();return}
   if(a==='new-item'){itemForm(null,id);return}
@@ -2981,7 +3026,7 @@ document.addEventListener('click',function(e){
     return}
   if(a==='give-from-vault'){var v=S.items.filter(function(x){return x.owner==='vault'});
     setModal(modalWrap('Dar do cofre',v.length?'<form class="stack" data-form="from-vault" data-id="'+id+'">'+field('item','Item do cofre',sel('item',v.map(function(x){return [x.id,x.name]}),v[0].id))+'<button class="btn primary" type="submit">Dar item</button></form>':'<div class="empty-note">O cofre está vazio. Crie um item novo.</div>'));return}
-  if(a==='open-chat'){ui.adm='chat';ui.chat=id;ui.chatOpen=true;ui.draft='';ui.att=null;markRead(id,'in');render();try{window.scrollTo(0,0)}catch(x){}return}
+  if(a==='open-chat'){ui.adm='chat';ui.chat=id;ui.chatOpen=true;ui.chan=null;ui.draft='';ui.att=null;markRead(id,'in');render();try{window.scrollTo(0,0)}catch(x){}return}
   if(a==='open-ficha'){ui.adm='jogadores';ui.sel=id;render();try{window.scrollTo(0,0)}catch(x){}return}
   if(a==='reset'){S=seed();save();ui.sel=null;render();toast('Dados de exemplo restaurados.');return}
 });
@@ -3256,7 +3301,7 @@ document.addEventListener('submit',function(e){
   if(kind==='login'){
     var pin=String(fd.get('pin')||'');
     if(ui.pick==='admin'){if(pin===ADMIN.pin){ui.user={role:'admin'};ui.pick=null;ui.err='';render()}else{ui.err='PIN incorreto.';render()}}
-    else{var p=pl(ui.pick);if(p&&pin===p.pin){ui.user={role:'player',id:p.id};ui.pick=null;ui.err='';ui.tab='ficha';render()}else{ui.err='PIN incorreto.';render()}}
+    else{var p=pl(ui.pick);if(p&&pin===p.pin){ui.user={role:'player',id:p.id};ui.pick=null;ui.err='';ui.tab='ficha';ui.chan=null;render()}else{ui.err='PIN incorreto.';render()}}
     return;
   }
   var pid=me();
@@ -3337,7 +3382,7 @@ document.addEventListener('submit',function(e){
     ui.err='';toast('Criando sua ficha…');
     sbSignUp(nu,np,prof,function(e){
       if(e){ui.err=e;render();return}
-      ui.signup=false;ui.sign=null;ui.err='';ui.crop=null;ui.tab='ficha';render();
+      ui.signup=false;ui.sign=null;ui.err='';ui.crop=null;ui.tab='ficha';ui.chan=null;render();
     });
     return;
   }
@@ -3364,12 +3409,18 @@ document.addEventListener('submit',function(e){
     mPut('mural-itens',mid,mo2);MB.sel=mid;setModal(null);render();
     return;
   }
+  if(kind==='chan-novo'){
+    var cn=String(fd.get('cn')||'').trim();if(!cn){err('Dê um nome ao contato.');return}
+    ui.chan=cn;ui.chanIcon=String(fd.get('ci')||'people');setModal(null);render();return}
   if(kind==='chat'){
     var txt=String(fd.get('text')||'').trim(),adm=ui.user&&ui.user.role==='admin'&&!ui.viewAs;
     var cid=adm?id:me(),who=pl(cid);
     if(!who)return;
     if(!txt&&!ui.att){toast('Escreva algo ou anexe um arquivo.');return}
-    var msg={id:uid('l'),to:cid,dir:adm?'out':'in',from:adm?'Mestre':who.name,kind:'secreta',title:'',body:txt,img:null,att:ui.att||null,ts:Date.now(),read:false};
+    var ch=String(fd.get('chan')||ui.chan||'Mestre');
+    var ant=S.letters.filter(function(l){return l.to===cid&&chanOf(l)===ch}).sort(function(a,b){return b.ts-a.ts})[0];
+    var ico=(ant&&ant.cicon)||(ui.chanIcon&&!ant?ui.chanIcon:null)||(ch==='Mestre'?'vault':'people');
+    var msg={id:uid('l'),to:cid,dir:adm?'out':'in',from:adm?ch:who.name,chan:ch,cicon:ico,kind:'secreta',title:'',body:txt,img:null,att:ui.att||null,ts:Date.now(),read:false};
     S.letters.push(msg);
     if(!save()){S.letters=S.letters.filter(function(x){return x.id!==msg.id});render();return}
     addLog(adm?('Mensagem enviada a '+who.name+'.'):(who.name+' mandou uma mensagem ao Mestre.'));
