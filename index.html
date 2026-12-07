@@ -1154,8 +1154,8 @@ function toAct(r){return {id:r.id,ord:Number(r.ord)||0,code:r.code||'',title:r.t
 function fromAct(a){return {id:a.id,ord:a.ord||0,code:a.code||'',title:a.title||'',dateline:a.dateline||'',body:a.body||'',state:a.state||'locked',ts:a.ts||Date.now()}}
 function toNews(r){return {id:r.id,title:r.title||'',source:r.source||'',dateline:r.dateline||'',body:r.body||'',img:r.img||null,pub:!!r.pub,ts:Number(r.ts)||0}}
 function fromNews(n){return {id:n.id,title:n.title||'',source:n.source||'',dateline:n.dateline||'',body:n.body||'',img:n.img||null,pub:!!n.pub,ts:n.ts||Date.now()}}
-function toNote(r){return {id:r.id,owner:r.owner,title:r.title||'',body:r.body||'',img:r.img||null,ts:Number(r.ts)||0}}
-function fromNote(n){return {id:n.id,owner:n.owner,title:n.title||'',body:n.body||'',img:n.img||null,ts:n.ts||Date.now()}}
+function toNote(r){return {id:r.id,owner:r.owner,title:r.title||'',text:(r.body!==undefined&&r.body!==null?r.body:(r.text||'')),img:r.img||null,ts:Number(r.ts)||0}}
+function fromNote(n){return {id:n.id,owner:n.owner,title:n.title||'',body:(n.text!==undefined&&n.text!==null?n.text:(n.body||'')),img:n.img||null,ts:n.ts||Date.now()}}
 
 var SBT={
   players:{t:'players',to:toPlayer,from:fromPlayer},
@@ -1217,6 +1217,33 @@ function sbShadow(){
 }
 
 /* ---- empurrar o que mudou ---- */
+var SBDROP={},sbRetryT=null,sbAvisou=0;
+function sbColFaltando(e){
+  var m=(e&&(e.message||e.details||e.hint||''))+'';
+  var g=m.match(/'([a-z_]+)' column/i)||m.match(/column "?([a-z_]+)"? of relation/i)||m.match(/column ([a-z_]+) does not exist/i);
+  return g?g[1]:null;
+}
+function sbSemCol(t,row){
+  var d=SBDROP[t];if(!d)return row;
+  var o={};Object.keys(row).forEach(function(c){if(!d[c])o[c]=row[c]});return o;
+}
+function sbFalhou(e){
+  if(sbRetryT)return;
+  sbRetryT=setTimeout(function(){sbRetryT=null;sbPush()},5000);
+  if(Date.now()-sbAvisou>20000){sbAvisou=Date.now();toast(sbErr(e))}
+}
+function sbSend(t,row,k,id,ant,alvo){
+  SB.from(t).upsert(sbSemCol(t,row)).then(function(r){
+    if(!r||!r.error)return;
+    var col=sbColFaltando(r.error);
+    if(col&&row[col]!==undefined){
+      SBDROP[t]=SBDROP[t]||{};SBDROP[t][col]=1;
+      return sbSend(t,row,k,id,ant,alvo);
+    }
+    if(SHADOW[k]&&SHADOW[k][id]===alvo){if(ant===undefined)delete SHADOW[k][id];else SHADOW[k][id]=ant}
+    sbFalhou(r.error);
+  });
+}
 function sbPush(){
   if(!SB||!SBREADY)return true;
   Object.keys(SBT).forEach(function(k){
@@ -1225,23 +1252,29 @@ function sbPush(){
       seen[o.id]=1;
       var j=JSON.stringify(o);
       if(SHADOW[k][o.id]!==j){
+        var ant=SHADOW[k][o.id];
         SHADOW[k][o.id]=j;
-        SB.from(cfg.t).upsert(cfg.from(o)).then(function(r){if(r&&r.error)toast(sbErr(r.error))});
+        sbSend(cfg.t,cfg.from(o),k,o.id,ant,j);
       }
     });
     Object.keys(SHADOW[k]).forEach(function(id){
-      if(!seen[id]){delete SHADOW[k][id];SB.from(cfg.t).delete().eq('id',id).then(function(){})}
+      if(!seen[id]){
+        var vlh=SHADOW[k][id];delete SHADOW[k][id];
+        (function(kk,ii,vv){SB.from(cfg.t).delete().eq('id',ii).then(function(r){
+          if(r&&r.error){if(SHADOW[kk][ii]===undefined)SHADOW[kk][ii]=vv;sbFalhou(r.error)}
+        })})(k,id,vlh);
+      }
     });
   });
   var mj=JSON.stringify(S.meta);
   if(SHADOW.meta!==mj){SHADOW.meta=mj;SB.from('app_state').upsert({k:'meta',v:S.meta}).then(function(){})}
   Object.keys(S.mnotes||{}).forEach(function(id){
     var v=String(S.mnotes[id]||'');
-    if(SHADOW.mn[id]!==v){SHADOW.mn[id]=v;SB.from('master_notes').upsert({id:id,body:v,ts:Date.now()}).then(function(r){if(r&&r.error)toast(sbErr(r.error))})}
+    if(SHADOW.mn[id]!==v){var vm=SHADOW.mn[id];SHADOW.mn[id]=v;(function(ii,aa,nn){SB.from('master_notes').upsert({id:ii,body:nn,ts:Date.now()}).then(function(r){if(r&&r.error){if(SHADOW.mn[ii]===nn)SHADOW.mn[ii]=aa;sbFalhou(r.error)}})})(id,vm,v)}
   });
   Object.keys(S.anotes||{}).forEach(function(id){
     var v=String(S.anotes[id]||'');
-    if(SHADOW.an[id]!==v){SHADOW.an[id]=v;SB.from('act_notes').upsert({id:id,body:v,ts:Date.now()}).then(function(r){if(r&&r.error)toast(sbErr(r.error))})}
+    if(SHADOW.an[id]!==v){var va=SHADOW.an[id];SHADOW.an[id]=v;(function(ii,aa,nn){SB.from('act_notes').upsert({id:ii,body:nn,ts:Date.now()}).then(function(r){if(r&&r.error){if(SHADOW.an[ii]===nn)SHADOW.an[ii]=aa;sbFalhou(r.error)}})})(id,va,v)}
   });
   var tj=JSON.stringify(S.trof||[]);
   if(SHADOW.trof!==tj){SHADOW.trof=tj;SB.from('app_state').upsert({k:'trof',v:S.trof||[]}).then(function(){})}
