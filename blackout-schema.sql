@@ -48,6 +48,7 @@ create table if not exists items (
   img        text,
   doc        jsonb,
   locks      jsonb default '[]'::jsonb,
+  shared     jsonb not null default '[]'::jsonb,
   ts         bigint default (extract(epoch from now())*1000)::bigint
 );
 create index if not exists items_owner_idx on items(owner);
@@ -156,7 +157,7 @@ create policy p_del on players for delete to authenticated using (is_master());
 -- items: o jogador só enxerga o que é dele. O cofre (owner null) é só do Mestre.
 drop policy if exists i_sel on items;
 create policy i_sel on items for select to authenticated
-  using (owner = auth.uid() or is_master());
+  using (owner = auth.uid() or is_master() or shared ? auth.uid()::text);
 drop policy if exists i_ins on items;
 create policy i_ins on items for insert to authenticated
   with check (is_master() or (owner = auth.uid() and origin = 'jogador'));

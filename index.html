@@ -662,6 +662,10 @@ button.tag{font:inherit;cursor:pointer}
 @media(max-width:620px){.nclip{padding:16px 16px 13px}.nclip .csrc{display:grid;gap:3px}.nclip .csrc time{text-align:left}}
 .ndtag{display:inline-block;font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;background:var(--amber);color:#17180f;padding:2px 8px;margin-bottom:10px}
 .nup{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.chklist{display:grid;gap:8px;max-height:260px;overflow:auto}
+.chklist .chk{margin:0}
+.comq{display:inline-flex;align-items:center;gap:5px;color:var(--amber)}
+.comq .ic{width:14px;height:14px}
 .chk{display:flex;align-items:center;gap:11px;font-size:15px;border:1px solid var(--line);background:rgba(7,12,8,.6);padding:11px 13px;cursor:pointer}
 .chk input{width:18px;height:18px;flex:none;accent-color:var(--green);cursor:pointer}
 .cpicbtn{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
@@ -972,6 +976,7 @@ var UI={
   file:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
   folder:'<path d="M3 7h6l2 2h10v10H3z"/>',
   left:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  users:'<path d="M16 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 17.5V19M10 11a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4M20 19v-1.4a3.2 3.2 0 0 0-2.4-3.1M15.4 4.8a3.2 3.2 0 0 1 0 6.1"/>',
   book:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',
   mail:'<rect x="3" y="5" width="18" height="14"/><path d="M3 7l9 7 9-7"/>',
   people:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.5-4 3-6 6-6s5.5 2 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14c3 .2 4.6 2 5 5"/>',
@@ -1144,8 +1149,8 @@ function badMail(e){var m=(e&&(e.message||e.msg||e.error_description))||'';retur
 /* ---- linha <-> objeto ---- */
 function toPlayer(r){return {id:r.id,username:r.username,name:r.name,age:r.age||'',photo:r.photo||null,bio:r.bio||'',activity:r.activity||'',status:r.status||'Trabalhando',wanted:r.wanted||0,num:r.num||'',hue:r.hue||0,access:r.access||1,role:r.role||'',doses:r.doses||0,skills:r.skills||[],claims:r.claims||[],power:r.main_skill||'',elem:r.element||'',klass:r.klass||'E',stats:r.stats||{},trof:r.trof||[],intro:!!r.intro,active:r.active!==false,master:!!r.is_master}}
 function fromPlayer(p){return {id:p.id,username:p.username,name:p.name,age:String(p.age||''),photo:p.photo||null,bio:p.bio||'',activity:p.activity||'',status:p.status||'Trabalhando',wanted:+p.wanted||0,num:p.num||'',hue:+p.hue||0,access:+p.access||1,role:p.role||'',doses:+p.doses||0,skills:p.skills||[],claims:p.claims||[],main_skill:p.power||'',element:p.elem||'',klass:p.klass||'E',stats:p.stats||{},trof:p.trof||[],intro:!!p.intro,active:p.active!==false,is_master:!!p.master}}
-function toItem(r){return {id:r.id,owner:r.owner||'vault',origin:r.origin||'mestre',by:r.by_name||'',name:r.name,kind:r.kind||'item',cat:r.cat||'documento',icon:r.icon||'doc',grp:r.grp||'outros',stage:r.stage||1,rumor:r.rumor||'',partial:r.partial||'',full:r.full_text||'',img:r.img||null,doc:r.doc||null,locks:r.locks||[]}}
-function fromItem(x){return {id:x.id,owner:(x.owner==='vault'||!x.owner)?null:x.owner,origin:x.origin||'mestre',by_name:x.by||'',name:x.name,kind:x.kind,cat:x.cat,icon:x.icon,grp:x.grp||'outros',stage:+x.stage||1,rumor:x.rumor||'',partial:x.partial||'',full_text:x.full||'',img:x.img||null,doc:x.doc||null,locks:x.locks||[]}}
+function toItem(r){return {id:r.id,owner:r.owner||'vault',origin:r.origin||'mestre',by:r.by_name||'',name:r.name,kind:r.kind||'item',cat:r.cat||'documento',icon:r.icon||'doc',grp:r.grp||'outros',stage:r.stage||1,rumor:r.rumor||'',partial:r.partial||'',full:r.full_text||'',img:r.img||null,doc:r.doc||null,shared:r.shared||[],locks:r.locks||[]}}
+function fromItem(x){return {id:x.id,owner:(x.owner==='vault'||!x.owner)?null:x.owner,origin:x.origin||'mestre',by_name:x.by||'',name:x.name,kind:x.kind,cat:x.cat,icon:x.icon,grp:x.grp||'outros',stage:+x.stage||1,rumor:x.rumor||'',partial:x.partial||'',full_text:x.full||'',img:x.img||null,doc:x.doc||null,shared:x.shared||[],locks:x.locks||[]}}
 function toLetter(r){return {id:r.id,to:r.to_player,dir:r.dir||'out',from:r.from_name||'',kind:'secreta',title:r.title||'',body:r.body||'',img:r.img||null,att:r.att||null,read:!!r.read,ts:Number(r.ts)||0}}
 function fromLetter(l){return {id:l.id,to_player:l.to,dir:l.dir||'out',from_name:l.from||'',title:l.title||'',body:l.body||'',img:l.img||null,att:l.att||null,read:!!l.read,ts:l.ts||Date.now()}}
 function toUniq(r){return {id:r.id,ord:Number(r.ord)||0,name:r.name||'',img:r.img||null,diff:r.diff||'maxima',descr:r.descr||'',effect:r.effect||'',loc:r.loc||'',bearer:r.bearer||'',holder:r.holder||'',ts:Number(r.ts)||0}}
@@ -1366,7 +1371,9 @@ function sbBoot(){
 function addLog(t){S.log.unshift({ts:Date.now(),text:t});if(SB&&SBREADY)sbLog(t);save()}
 function pl(id){for(var i=0;i<S.players.length;i++)if(S.players[i].id===id)return S.players[i];return null}
 function it(id){for(var i=0;i<S.items.length;i++)if(S.items[i].id===id)return S.items[i];return null}
-function bagCount(pid){return S.items.filter(function(x){return x.owner===pid&&x.kind!=='registro'}).length}
+function temItem(x,pid){return x.owner===pid||(x.shared||[]).indexOf(pid)>=0}
+function comQuem(x){return (x.shared||[]).map(function(i){var p=pl(i);return p?p.name:null}).filter(Boolean)}
+function bagCount(pid){return S.items.filter(function(x){return temItem(x,pid)&&x.kind!=='registro'}).length}
 function me(){return ui.viewAs||(ui.user&&ui.user.role==='player'?ui.user.id:null)}
 function isOwn(item,pid){return item&&item.origin==='jogador'&&item.by===pid&&item.owner===pid}
 
@@ -1375,7 +1382,7 @@ function playerView(pid){
   var p=pl(pid);
   return {
     me:{id:p.id,name:p.name,age:p.age,status:p.status,activity:p.activity,wanted:p.wanted,num:p.num,hue:p.hue,photo:p.photo,bio:p.bio,skills:p.skills,claims:p.claims||[],power:p.power||'',elem:p.elem||'',doses:p.doses,access:p.access||1,role:p.role||''},
-    items:S.items.filter(function(x){return x.owner===pid}),
+    items:S.items.filter(function(x){return temItem(x,pid)}),
     notes:S.notes.filter(function(x){return x.owner===pid}).sort(function(a,b){return b.ts-a.ts}),
     letters:S.letters.filter(function(x){return x.to===pid}).sort(function(a,b){return b.ts-a.ts}),
     others:S.players.filter(function(x){return x.active&&x.id!==pid}).map(function(x){return {id:x.id,name:x.name}})
@@ -1385,7 +1392,7 @@ function playerView(pid){
 /* ---------- regras ---------- */
 function lockOf(item){var l=item.locks&&item.locks[item.stage];return item.stage>=3?null:(l||{type:'manual'})}
 function hasNeeds(pid,need){
-  var mine=S.items.filter(function(x){return x.owner===pid}).map(function(x){return norm(x.name)});
+  var mine=S.items.filter(function(x){return temItem(x,pid)}).map(function(x){return norm(x.name)});
   return (need||[]).map(function(n){return {name:n,ok:mine.indexOf(norm(n))>-1}});
 }
 function tryUnlock(pid,itemId,code){
@@ -1876,11 +1883,15 @@ function adminScreen(){
   h+=ui.adm==='jogadores'?admPlayers():ui.adm==='cofre'?admVault():ui.adm==='chat'?admChat():ui.adm==='trofeus'?admTrof():ui.adm==='mapa'?muralView():ui.adm==='noticias'?admNews():ui.adm==='atos'?admAtos():admLog();
   return layout(nav,h,ui.adm==='mapa'?'wide':false,campBar(),ADML[ui.adm]);
 }
+function comHtml(x){
+  var n=comQuem(x);
+  return n.length?' · <span class="comq">'+ic('users')+'com '+esc(n.join(', '))+'</span>':'';
+}
 function itemRow(x,extra){
   var k=x.kind==='registro'?'Registro · '+(CATS[x.cat]||'Documento'):KINDS[x.kind];
   var txt=String(x.full||x.partial||x.rumor||'').replace(/\[\[|\]\]/g,'').trim();
   var lead=x.img?'<button class="thumb" data-act="zoom" data-ref="i:'+x.id+'" aria-label="Ampliar imagem de '+esc(x.name)+'"><img alt="" src="'+esc(x.img)+'"></button>':'<span class="tile">'+(x.kind==='registro'?sp(CAT_ICON[x.cat]||'t-relatorio',42):svg(x.icon))+'</span>';
-  return '<div class="irow">'+lead+'<div class="grow"><strong>'+esc(x.name)+'</strong><span class="small muted">'+k+' · <span class="tag s'+x.stage+'">'+STAGES[x.stage]+'</span>'+(x.origin==='jogador'?' · <span class="tag own">Criado pelo jogador</span>':'')+(x.doc&&x.doc.t?' · <button type="button" class="tag txt" data-act="doc-view" data-id="'+x.id+'" title="Ver a ficha em texto">TXT</button>':'')+'</span><div class="desc'+(txt?'':' none')+'">'+(txt?esc(txt):'Sem descrição')+'</div></div>'+(extra||'')+
+  return '<div class="irow">'+lead+'<div class="grow"><strong>'+esc(x.name)+'</strong><span class="small muted">'+k+' · <span class="tag s'+x.stage+'">'+STAGES[x.stage]+'</span>'+comHtml(x)+(x.origin==='jogador'?' · <span class="tag own">Criado pelo jogador</span>':'')+(x.doc&&x.doc.t?' · <button type="button" class="tag txt" data-act="doc-view" data-id="'+x.id+'" title="Ver a ficha em texto">TXT</button>':'')+'</span><div class="desc'+(txt?'':' none')+'">'+(txt?esc(txt):'Sem descrição')+'</div></div>'+(extra||'')+
     (x.origin==='jogador'?'<button class="btn sm primary" data-act="official" data-id="'+x.id+'">'+ic('star')+'Oficializar</button>':'')+
     '<button class="btn sm" data-act="edit-item" data-id="'+x.id+'">'+ic('edit')+'Editar</button>'+
     (x.owner==='vault'?'':'<button class="btn sm" data-act="to-vault" data-id="'+x.id+'" title="Tira do jogador e devolve ao cofre">'+ic('vault')+'Retirar</button>')+
@@ -1964,7 +1975,7 @@ function admVault(){
   var volta='<button class="btn sm" data-act="vback">'+ic('left')+'Todas as pastas</button>';
   return box('vault','Cofre · '+g[1],volta+criar,
     '<div class="small muted">'+esc(g[2])+'</div>'+
-    (list.length?list.map(function(x){return itemRow(x,'<button class="btn sm primary" data-act="give" data-id="'+x.id+'">'+ic('gift')+'Dar a…</button>')}).join('')
+    (list.length?list.map(function(x){return itemRow(x,'<button class="btn sm primary" data-act="share" data-id="'+x.id+'">'+ic('users')+'Compartilhar</button><button class="btn sm" data-act="give" data-id="'+x.id+'">'+ic('gift')+'Transferir</button>')}).join('')
                :'<div class="empty-note">Nenhuma ficha nesta pasta ainda.</div>'));
 }
 function admLog(){
@@ -2957,7 +2968,17 @@ document.addEventListener('click',function(e){
   if(a==='edit-item'){var x=it(id);itemForm(x,x.owner);return}
   if(a==='official'){var o=it(id);o.origin='mestre';addLog('Mestre oficializou "'+o.name+'".');save();render();toast('Item oficializado. O jogador não pode mais editá-lo.');return}
   if(a==='to-vault'){var y=it(id);addLog('"'+y.name+'" voltou ao cofre (estava com '+pl(y.owner).name+').');y.owner='vault';save();render();toast('Item devolvido ao cofre.');return}
-  if(a==='give'){var z=it(id);setModal(modalWrap('Dar "'+z.name+'"','<form class="stack" data-form="give-admin" data-id="'+id+'">'+field('to','Dar a',sel('to',S.players.map(function(p){return [p.id,p.name+(p.active?'':' (NPC)')]}),ui.sel))+'<button class="btn primary" type="submit">Dar item</button></form>'));return}
+  if(a==='give'){var z=it(id);setModal(modalWrap('Transferir "'+z.name+'"','<form class="stack" data-form="give-admin" data-id="'+id+'">'+field('to','Entregar a',sel('to',S.players.map(function(p){return [p.id,p.name+(p.active?'':' (NPC)')]}),ui.sel),'O item sai do cofre e passa a ser só desse jogador. Use para objeto único, que só uma pessoa pode carregar.')+'<button class="btn primary" type="submit">Transferir item</button></form>'));return}
+  if(a==='share'){
+    var y=it(id),jah=y.shared||[];
+    var lista=S.players.filter(function(p){return p.role!=='admin'&&p.id!==y.owner}).map(function(p){
+      return '<label class="chk"><input type="checkbox" name="w" value="'+p.id+'"'+(jah.indexOf(p.id)>=0?' checked':'')+'><span>'+esc(p.name)+(p.active?'':' <em class="muted">(NPC)</em>')+'</span></label>';
+    }).join('')||'<div class="muted small">Nenhum jogador cadastrado.</div>';
+    setModal(modalWrap('Compartilhar "'+y.name+'"',
+      '<form class="stack" data-form="share" data-id="'+id+'">'+
+      field('w','Quem recebe uma cópia',' <div class="chklist">'+lista+'</div>','O item continua no cofre com você e some da mochila de quem for desmarcado. Marque quantos quiser.')+
+      '<div class="row"><button class="btn primary" type="submit">Salvar</button><button type="button" class="btn" data-act="close">Cancelar</button></div></form>'));
+    return}
   if(a==='give-from-vault'){var v=S.items.filter(function(x){return x.owner==='vault'});
     setModal(modalWrap('Dar do cofre',v.length?'<form class="stack" data-form="from-vault" data-id="'+id+'">'+field('item','Item do cofre',sel('item',v.map(function(x){return [x.id,x.name]}),v[0].id))+'<button class="btn primary" type="submit">Dar item</button></form>':'<div class="empty-note">O cofre está vazio. Crie um item novo.</div>'));return}
   if(a==='open-chat'){ui.adm='chat';ui.chat=id;ui.chatOpen=true;ui.draft='';ui.att=null;markRead(id,'in');render();try{window.scrollTo(0,0)}catch(x){}return}
@@ -3400,6 +3421,16 @@ document.addEventListener('submit',function(e){
     else{var nn={id:uid('n'),ts:Date.now()};Object.keys(nv).forEach(function(k){nn[k]=nv[k]});S.news.push(nn);addLog('Notícia "'+nn.title+'" criada'+(nn.pub?' e publicada.':' como rascunho.'))}
     if(save()){setModal(null);render();toast(nv.pub?'Notícia no ar.':'Rascunho salvo.')}return;
   }
+  if(kind==='share'){
+    var si=it(id);if(!si)return;
+    var antes=(si.shared||[]).slice();
+    si.shared=(fd.getAll?fd.getAll('w'):[]).map(String);
+    var novos=si.shared.filter(function(i){return antes.indexOf(i)<0}).map(function(i){var p=pl(i);return p?p.name:''}).filter(Boolean);
+    var tirou=antes.filter(function(i){return si.shared.indexOf(i)<0}).map(function(i){var p=pl(i);return p?p.name:''}).filter(Boolean);
+    if(novos.length)addLog('Mestre compartilhou "'+si.name+'" com '+novos.join(', ')+'.');
+    if(tirou.length)addLog('Mestre tirou "'+si.name+'" de '+tirou.join(', ')+'.');
+    if(save()){setModal(null);render();toast(si.shared.length?'Compartilhado com '+si.shared.length+'.':'Não está mais com ninguém.')}
+    return}
   if(kind==='give-admin'){var it1=it(id),to=pl(fd.get('to'));if(it1&&to){it1.owner=to.id;addLog('Mestre deu "'+it1.name+'" a '+to.name+'.');save();setModal(null);ui.sel=to.id;render();toast('Item entregue a '+to.name+'.')}return}
   if(kind==='from-vault'){var it2=it(fd.get('item')),to2=pl(id);if(it2&&to2){it2.owner=to2.id;addLog('Mestre deu "'+it2.name+'" a '+to2.name+'.');save();setModal(null);render();toast('Item entregue.')}return}
 });
