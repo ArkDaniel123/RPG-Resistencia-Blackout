@@ -1397,7 +1397,7 @@ function hasNeeds(pid,need){
 }
 function tryUnlock(pid,itemId,code){
   var item=it(itemId);
-  if(!item||item.owner!==pid)return {ok:false,msg:'Item não encontrado no seu terminal.'};
+  if(!item||!temItem(item,pid))return {ok:false,msg:'Item não encontrado no seu terminal.'};
   var lock=lockOf(item);
   if(!lock)return {ok:false,msg:'Este registro já está completo.'};
   if(lock.type==='code'){
@@ -1423,7 +1423,7 @@ function transfer(pid,itemId,toId){
 function tell(pid,itemId,toId,text){
   var item=it(itemId),to=pl(toId);
   text=String(text||'').trim().slice(0,500);
-  if(!item||item.owner!==pid||item.stage<1)return {ok:false,msg:'Você ainda não sabe nada sobre isso.'};
+  if(!item||!temItem(item,pid)||item.stage<1)return {ok:false,msg:'Você ainda não sabe nada sobre isso.'};
   if(!to||!to.active)return {ok:false,msg:'Essa pessoa não está na campanha.'};
   if(!text)return {ok:false,msg:'Escreva o que você quer contar.'};
   S.letters.push({id:uid('l'),to:toId,from:'Segundo '+pl(pid).name,kind:'boato',title:'Informação de '+pl(pid).name,body:text,img:null,ts:Date.now(),read:false});
@@ -2017,7 +2017,7 @@ function imgOf(ref){
 function canSeeRef(ref){
   var k=ref.split(':'),id=k[1],pid=me();
   if(ui.user&&ui.user.role==='admin'&&!ui.viewAs)return true;
-  if(k[0]==='i'){var i=it(id);return !!i&&i.owner===pid&&i.stage>=2}
+  if(k[0]==='i'){var i=it(id);return !!i&&temItem(i,pid)&&i.stage>=2}
   if(k[0]==='n'){var n=S.notes.filter(function(x){return x.id===id})[0];return !!n&&n.owner===pid}
   if(k[0]==='l'){var l=S.letters.filter(function(x){return x.id===id})[0];return !!l&&l.to===pid}
   if(k[0]==='p')return id===pid;
@@ -2026,7 +2026,7 @@ function canSeeRef(ref){
 
 function itemModalPlayer(itemId){
   var pid=me(),item=it(itemId);
-  if(!item||item.owner!==pid)return;
+  if(!item||!temItem(item,pid))return;
   ui.open={type:'item',id:itemId};
   var lock=lockOf(item),fresh=ui.fresh===item.id;ui.fresh=null;
   var own=isOwn(item,pid);
