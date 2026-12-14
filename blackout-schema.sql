@@ -238,3 +238,36 @@ on conflict (k) do nothing;
 --
 --     update players set is_master = true where username = 'daniel';
 -- =====================================================================
+
+
+create table if not exists avail (
+  id     text primary key,
+  player uuid references players(id) on delete cascade,
+  day    date not null,
+  st     text not null default 'ok',
+  ts     bigint default (extract(epoch from now())*1000)::bigint
+);
+create index if not exists avail_day_idx on avail(day);
+create index if not exists avail_player_idx on avail(player);
+
+create table if not exists events (
+  id    text primary key,
+  day   date not null,
+  hora  text default '',
+  title text default '',
+  note  text default '',
+  state text not null default 'marcada',
+  ts    bigint default (extract(epoch from now())*1000)::bigint
+);
+create index if not exists events_day_idx on events(day);
+
+alter table avail  enable row level security;
+alter table events enable row level security;
+
+create policy av_sel on avail for select to authenticated using (true);
+create policy av_ins on avail for insert to authenticated with check (player = auth.uid() or is_master());
+create policy av_upd on avail for update to authenticated using (player = auth.uid() or is_master()) with check (player = auth.uid() or is_master());
+create policy av_del on avail for delete to authenticated using (player = auth.uid() or is_master());
+
+create policy ev_sel on events for select to authenticated using (true);
+create policy ev_all on events for all to authenticated using (is_master()) with check (is_master());

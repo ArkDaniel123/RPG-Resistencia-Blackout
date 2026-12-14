@@ -222,6 +222,48 @@ button.ph{border:0;padding:0;cursor:zoom-in;display:block;width:100%}
 .rlab.ri1 .sttip,.rlab.ri2 .sttip{left:auto;right:0;transform:none}
 .rlab.ri3 .sttip,.rlab.ri4 .sttip{left:0;transform:none}
 .rlab.ri2 .sttip,.rlab.ri3 .sttip{top:auto;bottom:calc(100% + 8px)}
+.calnav{display:flex;align-items:center;gap:10px;margin:14px 0 10px}
+.calnav strong{flex:1;font-size:15px;letter-spacing:.04em}
+.cal{border:1px solid var(--line2)}
+.calhead{display:grid;grid-template-columns:repeat(7,1fr);background:rgba(255,255,255,.02);border-bottom:1px solid var(--line2)}
+.calhead span{padding:7px 0;text-align:center;font:600 11px/1 var(--mono,monospace);letter-spacing:.1em;color:var(--dim)}
+.calhead .fds{color:var(--amber)}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr)}
+.cel{position:relative;min-height:62px;padding:6px 5px 13px;background:none;border:0;border-right:1px solid var(--line2);border-bottom:1px solid var(--line2);color:var(--txt);cursor:pointer;text-align:left;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start}
+.cel:nth-child(7n){border-right:0}
+.cel.vazio{cursor:default;background:rgba(0,0,0,.18)}
+.cel:not(.vazio):hover,.cel:focus-visible{background:rgba(233,169,59,.08)}
+.cel .num{font:600 13px/1 var(--mono,monospace);color:var(--dim)}
+.cel.hoje .num{color:var(--amber);text-decoration:underline}
+.cel.eu-ok{background:rgba(79,157,107,.16)}
+.cel.eu-talvez{background:rgba(201,174,60,.14)}
+.cel.eu-no{background:rgba(182,71,47,.14)}
+.cel .evdot{position:absolute;top:7px;right:6px;width:8px;height:8px;border-radius:50%}
+.cel .cnt{position:absolute;top:6px;right:6px;font:600 10px/1 var(--mono,monospace);color:var(--dim)}
+.cel.temev .cnt{right:18px}
+.cel .barra{position:absolute;left:4px;right:4px;bottom:5px;display:flex;gap:2px;height:4px}
+.cel .barra i{display:block;height:100%}
+.calleg{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:12px;color:var(--dim)}
+.calleg span{display:inline-flex;align-items:center;gap:6px}
+.calleg i{width:11px;height:11px;display:block}
+.calleg i.evi{border-radius:50%;background:var(--amber)}
+.agpick{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.agpick .btn.on{background:rgba(233,169,59,.14)}
+.aglist{display:grid;gap:10px;margin-top:12px}
+.agrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.evcard{display:grid;grid-template-columns:62px 1fr auto;gap:12px;align-items:center;padding:11px 12px;border:1px solid var(--line2);margin-bottom:8px}
+.evcard.off{opacity:.55}
+.evd{text-align:center}
+.evd strong{display:block;font:700 15px/1.1 var(--mono,monospace);color:var(--amber)}
+.evd em{font-style:normal;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.evt{font-size:14px;margin-bottom:3px}
+.evb p{margin:3px 0}
+.evr{display:grid;gap:7px;justify-items:end}
+@media (max-width:560px){
+  .cel{min-height:50px;padding:4px 2px 11px}
+  .evcard{grid-template-columns:52px 1fr;gap:9px}
+  .evr{grid-column:1 / -1;justify-items:start}
+}
 .chans{display:grid;gap:8px}
 .chanrow{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:12px;width:100%;padding:11px 12px;text-align:left;background:rgba(255,255,255,.015);border:1px solid var(--line2);color:var(--txt);cursor:pointer}
 .chanrow:hover,.chanrow:focus-visible{border-color:var(--amber);background:rgba(233,169,59,.06)}
@@ -1003,6 +1045,7 @@ var UI={
   file:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
   folder:'<path d="M3 7h6l2 2h10v10H3z"/>',
   left:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  right:'<path d="M5 12h14M13 6l6 6-6 6"/>',
   users:'<path d="M16 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 17.5V19M10 11a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4M20 19v-1.4a3.2 3.2 0 0 0-2.4-3.1M15.4 4.8a3.2 3.2 0 0 1 0 6.1"/>',
   book:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',
   mail:'<rect x="3" y="5" width="18" height="14"/><path d="M3 7l9 7 9-7"/>',
@@ -1067,7 +1110,7 @@ function hudHtml(){
 function pagehead(eb,title,sub,right){return '<div class="pagehead"><div><div class="eb">'+esc(eb)+'</div><h1>'+esc(title)+'</h1>'+(sub?'<p>'+sub+'</p>':'')+'</div>'+(right||'')+'</div>'}
 function box(icon,title,right,body){return '<section class="panel"><div class="strip"><span>'+ic(icon)+esc(title)+'</span><span class="r">'+(right||'')+'</span></div><div class="pb stack">'+body+'</div></section>'}
 function navBtn(act,id,label,icon,sel,count){return '<button class="nav" data-act="'+act+'" data-id="'+id+'"'+(sel?' aria-current="page"':'')+'>'+ic(icon)+'<span>'+label+'</span>'+(count?'<span class="dot">'+count+'</span>':'')+'</button>'}
-var TABL={ficha:'Ficha',mochila:'Mochila',registros:'Registros',diario:'Diário',mensagens:'Mensagens',trofeus:'Troféus',mapa:'Mapa',noticias:'Notícias',atos:'Atos'};
+var TABL={ficha:'Ficha',mochila:'Mochila',registros:'Registros',diario:'Diário',mensagens:'Mensagens',trofeus:'Troféus',mapa:'Mapa',noticias:'Notícias',atos:'Atos',agenda:'Agenda'};
 var ADML={jogadores:'Operadores',cofre:'Cofre do Mestre',chat:'Mensagens',trofeus:'Troféus',registro:'Registro',mapa:'Mapa',noticias:'Notícias',atos:'Atos'};
 function camp(){var tot=Math.max(1,Number(S.meta.tot)||1),cur=Math.max(0,Math.min(tot,Number(S.meta.ses)||0));return {tot:tot,cur:cur,pct:Math.round(cur/tot*100),left:tot-cur}}
 function campBar(){var c=camp();
@@ -1092,7 +1135,7 @@ function layout(nav,main,narrow,extra,label){
 /* ---------- dados de exemplo ---------- */
 function L(type,o){o=o||{};o.type=type;return o}
 function seed(){
-  var S={meta:{date:'JUL 2005',ses:3,tot:24},players:[],items:[],letters:[],notes:[],log:[],mural:{it:{},ln:{}},trof:[]};
+  var S={meta:{date:'JUL 2005',ses:3,tot:24},players:[],items:[],letters:[],notes:[],log:[],mural:{it:{},ln:{}},trof:[],avail:[],events:[]};
   S.players=[
     {id:'p1',name:'Elias Duarte',age:27,status:'Foragido',activity:'Escondido num posto de gasolina na estrada 191.',wanted:3,num:'0417',access:2,role:'',hue:205,pin:'1234',photo:null,active:true,doses:2,skills:['Visão no escuro'],bio:'Condenado por um crime que diz não ter cometido. Virou cobaia em 2003.',notes:'Reconhece a voz de Stinguerton. Só revelar no ato II.'},
     {id:'p2',name:'Nora Whitfield',age:31,status:'Trabalhando',activity:'Entregas para uma gangue de Tucson.',wanted:1,num:'0233',access:1,role:'c-logistica',hue:20,pin:'1234',photo:null,active:true,doses:1,skills:[],bio:'',notes:'Ainda não sabe o que é o objeto no bolso.'},
@@ -1137,7 +1180,7 @@ if(!S.acts)S.acts=[];
 if(!S.uniq)S.uniq=[];
 if(!S.anotes)S.anotes={};
 if(!S.mnotes)S.mnotes={};
-function load(){try{var r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch(e){return null}}
+function load(){try{var r=localStorage.getItem(KEY);var o=r?JSON.parse(r):null;if(o){o.avail=o.avail||[];o.events=o.events||[]}return o}catch(e){return null}}
 function mnote(id){
   var v=(S.mnotes||{})[id];
   if(v!==undefined&&v!==null)return String(v);
@@ -1146,7 +1189,7 @@ function mnote(id){
 function save(){if(SB)return sbPush();try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){toast('A memória do navegador encheu. Remova algumas imagens.');return false}}
 /* ================== BANCO COMPARTILHADO (SUPABASE) ================== */
 var SUPA_URL='https://ncuncnmibtobfdxpiere.supabase.co',SUPA_KEY='sb_publishable_PeDL5HAZk_LatlDKi1EruA_Cs4H18ff';
-var SB=null,SBREADY=false,SBBUSY=false,pullT=null,SHADOW={players:{},items:{},letters:{},notes:{},news:{},acts:{},uniq:{},mi:{},ml:{},meta:'',trof:'',mn:{},an:{}};
+var SB=null,SBREADY=false,SBBUSY=false,pullT=null,SHADOW={players:{},items:{},letters:{},notes:{},news:{},acts:{},uniq:{},avail:{},events:{},mi:{},ml:{},meta:'',trof:'',mn:{},an:{}};
 
 function sbStart(){
   try{
@@ -1196,8 +1239,14 @@ var SBT={
   notes:{t:'notes',to:toNote,from:fromNote},
   news:{t:'news',to:toNews,from:fromNews},
   acts:{t:'acts',to:toAct,from:fromAct},
-  uniq:{t:'uniques',to:toUniq,from:fromUniq}
+  uniq:{t:'uniques',to:toUniq,from:fromUniq},
+  avail:{t:'avail',to:toAvail,from:fromAvail},
+  events:{t:'events',to:toEvent,from:fromEvent}
 };
+function toAvail(r){return {id:r.id,pid:r.player,day:String(r.day||'').slice(0,10),st:r.st||'ok'}}
+function fromAvail(a){return {id:a.id,player:a.pid,day:a.day,st:a.st,ts:Date.now()}}
+function toEvent(r){return {id:r.id,day:String(r.day||'').slice(0,10),hora:r.hora||'',title:r.title||'',note:r.note||'',state:r.state||'marcada',ts:Number(r.ts)||0}}
+function fromEvent(e){return {id:e.id,day:e.day,hora:e.hora||'',title:e.title||'',note:e.note||'',state:e.state||'marcada',ts:e.ts||Date.now()}}
 
 /* ---- puxar tudo ---- */
 function sbPull(cb){
@@ -1216,7 +1265,9 @@ function sbPull(cb){
     SB.from('master_notes').select('*'),
     SB.from('acts').select('*'),
     SB.from('act_notes').select('*'),
-    SB.from('uniques').select('*')
+    SB.from('uniques').select('*'),
+    SB.from('avail').select('*'),
+    SB.from('events').select('*')
   ]).then(function(r){
     function rows(x){return (x&&x.data)||[]}
     S.players=rows(r[0]).map(toPlayer).sort(function(a,b){return a.name.localeCompare(b.name)});
@@ -1232,13 +1283,15 @@ function sbPull(cb){
     S.acts=rows(r[10]).map(toAct).sort(function(a,b){return a.ord-b.ord});
     S.anotes={};rows(r[11]).forEach(function(x){S.anotes[x.id]=x.body||''});
     S.uniq=rows(r[12]).map(toUniq).sort(function(a,b){return a.ord-b.ord});
+    S.avail=rows(r[13]).map(toAvail);
+    S.events=rows(r[14]).map(toEvent).sort(function(a,b){return a.day<b.day?-1:1});
     sbShadow();
     SBBUSY=false;
     if(cb)cb();else{render();mPaint()}
   },function(e){SBBUSY=false;toast(sbErr(e));if(cb)cb()});
 }
 function sbShadow(){
-  ['players','items','letters','notes','news','acts','uniq'].forEach(function(k){
+  ['players','items','letters','notes','news','acts','uniq','avail','events'].forEach(function(k){
     SHADOW[k]={};(S[k]||[]).forEach(function(o){SHADOW[k][o.id]=JSON.stringify(o)});
   });
   SHADOW.mi={};Object.keys(MB.it).forEach(function(id){SHADOW.mi[id]=JSON.stringify(MB.it[id])});
@@ -1524,6 +1577,151 @@ function statRadar(p){
   });
   return h+'</div>';
 }
+
+/* ================== AGENDA ================== */
+function isAdm(){return !!(ui.user&&ui.user.role==='admin')}
+function meId(){
+  if(ui.user&&ui.user.role==='player')return ui.user.id;
+  if(ui.viewAs)return ui.viewAs;
+  return null;
+}
+var DSEM=['dom','seg','ter','qua','qui','sex','sáb'];
+var DSEM1=['D','S','T','Q','Q','S','S'];
+var MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+var AVST={ok:['Disponível','#4f9d6b'],talvez:['Talvez','#c9ae3c'],no:['Não posso','#b6472f']};
+function ymd(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(x<10?'0':'')+x}
+function hoje(){return ymd(new Date())}
+function fromYmd(v){var p=String(v).split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+function diaBr(v){var d=fromYmd(v);return d.getDate()+' de '+MES[d.getMonth()]}
+function diaCurto(v){var d=fromYmd(v),m=d.getMonth()+1;return (d.getDate()<10?'0':'')+d.getDate()+'/'+(m<10?'0':'')+m}
+function agMes(){return ui.agm||hoje().slice(0,7)}
+function mesTit(ym){var p=ym.split('-'),m=MES[+p[1]-1];return m.charAt(0).toUpperCase()+m.slice(1)+' de '+p[0]}
+function mesSoma(ym,n){var p=ym.split('-'),d=new Date(+p[0],+p[1]-1+n,1);return ymd(d).slice(0,7)}
+function diasDoMes(ym){
+  var p=ym.split('-'),ini=new Date(+p[0],+p[1]-1,1),fim=new Date(+p[0],+p[1],0),out=[],i;
+  for(i=0;i<ini.getDay();i++)out.push(null);
+  for(i=1;i<=fim.getDate();i++)out.push(ymd(new Date(+p[0],+p[1]-1,i)));
+  while(out.length%7)out.push(null);
+  return out;
+}
+function avId(pid,day){return 'a_'+pid+'_'+day}
+function avGet(pid,day){for(var i=0;i<(S.avail||[]).length;i++){var a=S.avail[i];if(a.pid===pid&&a.day===day)return a}return null}
+function avSet(pid,day,st){
+  S.avail=S.avail||[];
+  var a=avGet(pid,day);
+  if(!st){if(a)S.avail=S.avail.filter(function(x){return x!==a});return}
+  if(a)a.st=st;else S.avail.push({id:avId(pid,day),pid:pid,day:day,st:st});
+}
+function avCiclo(st){return st==='ok'?'talvez':st==='talvez'?'no':st==='no'?'':'ok'}
+function jogadores(){return S.players.filter(function(p){return p.role!=='admin'&&p.active})}
+function avResumo(day){
+  var js=jogadores(),r={ok:[],talvez:[],no:[],sem:[]};
+  js.forEach(function(p){var a=avGet(p.id,day);r[a?a.st:'sem'].push(p.name)});
+  r.total=js.length;return r;
+}
+function evDo(day){return (S.events||[]).filter(function(e){return e.day===day})}
+function evProx(todos){
+  var h=hoje();
+  return (S.events||[]).filter(function(e){return todos||e.day>=h}).sort(function(a,b){return a.day<b.day?-1:a.day>b.day?1:0});
+}
+function ev(id){for(var i=0;i<(S.events||[]).length;i++)if(S.events[i].id===id)return S.events[i];return null}
+var EVST={marcada:['Marcada','#c9ae3c'],confirmada:['Confirmada','#4f9d6b'],cancelada:['Cancelada','#b6472f']};
+
+function calHtml(pid,admin){
+  var ym=agMes(),dias=diasDoMes(ym),h='';
+  h+='<div class="calnav"><button class="btn sm" data-act="ag-mes" data-id="'+mesSoma(ym,-1)+'" aria-label="Mês anterior">'+ic('left')+'</button>'+
+     '<strong>'+esc(mesTit(ym))+'</strong>'+
+     '<button class="btn sm" data-act="ag-mes" data-id="'+mesSoma(ym,1)+'" aria-label="Próximo mês">'+ic('right')+'</button>'+
+     '<button class="btn sm" data-act="ag-mes" data-id="'+hoje().slice(0,7)+'">Hoje</button></div>';
+  h+='<div class="cal"><div class="calhead">'+DSEM1.map(function(d,i){return '<span'+(i===0||i===6?' class="fds"':'')+'>'+d+'</span>'}).join('')+'</div><div class="calgrid">';
+  dias.forEach(function(d){
+    if(!d){h+='<div class="cel vazio"></div>';return}
+    var r=avResumo(d),evs=evDo(d),meu=pid?avGet(pid,d):null,hj=d===hoje();
+    var cls='cel'+(hj?' hoje':'')+(evs.length?' temev':'')+(meu?' eu-'+meu.st:'');
+    h+='<button class="'+cls+'" data-act="ag-dia" data-id="'+d+'" aria-label="'+diaBr(d)+(meu?': '+AVST[meu.st][0]:'')+'">';
+    h+='<span class="num">'+fromYmd(d).getDate()+'</span>';
+    if(evs.length)h+='<span class="evdot" style="background:'+EVST[evs[0].state][1]+'"></span>';
+    h+='<span class="barra">'+
+       (r.ok.length?'<i style="flex:'+r.ok.length+';background:#4f9d6b"></i>':'')+
+       (r.talvez.length?'<i style="flex:'+r.talvez.length+';background:#c9ae3c"></i>':'')+
+       (r.no.length?'<i style="flex:'+r.no.length+';background:#b6472f"></i>':'')+
+       '</span>';
+    if(admin&&r.total)h+='<span class="cnt">'+r.ok.length+'/'+r.total+'</span>';
+    h+='</button>';
+  });
+  return h+'</div></div>';
+}
+function legenda(){
+  return '<div class="calleg">'+Object.keys(AVST).map(function(k){
+    return '<span><i style="background:'+AVST[k][1]+'"></i>'+AVST[k][0]+'</span>';
+  }).join('')+'<span><i class="evi"></i>Sessão marcada</span></div>';
+}
+function evCard(e,admin){
+  var st=EVST[e.state]||EVST.marcada,r=avResumo(e.day);
+  return '<div class="evcard'+(e.state==='cancelada'?' off':'')+'">'+
+    '<div class="evd"><strong>'+diaCurto(e.day)+'</strong><em>'+esc(DSEM[fromYmd(e.day).getDay()])+'</em></div>'+
+    '<div class="evb"><div class="evt">'+esc(e.title||'Sessão')+(e.hora?' <span class="muted">· '+esc(e.hora)+'</span>':'')+'</div>'+
+    (e.note?'<p class="small muted">'+esc(e.note)+'</p>':'')+
+    '<div class="small muted">'+r.ok.length+' de '+r.total+' podem'+(r.talvez.length?' · '+r.talvez.length+' talvez':'')+'</div></div>'+
+    '<div class="evr"><span class="pill" style="border-color:'+st[1]+';color:'+st[1]+'">'+st[0]+'</span>'+
+    (admin?'<div class="row"><button class="btn sm" data-act="ev-edit" data-id="'+e.id+'">Editar</button><button class="btn sm danger" data-act="ev-del" data-id="'+e.id+'">Excluir</button></div>':'')+
+    '</div></div>';
+}
+function agendaView(pid,admin){
+  var h='',prox=evProx(admin);
+  h+=box('agenda','Agenda',(admin?'<button class="btn sm primary" data-act="ev-new">'+ic('plus')+'Marcar sessão</button>':'<button class="btn sm" data-act="ag-rapido">'+ic('plus')+'Preencher vários dias</button>'),
+    '<div class="small muted">'+(admin?'Clique num dia para ver quem pode e marcar a sessão.':'Clique num dia para dizer se você pode. Cada toque muda: disponível, talvez, não posso, em branco.')+'</div>'+
+    calHtml(pid,admin)+legenda());
+  h+=box('proximas',admin?'Sessões':'Próximas sessões','',
+    prox.length?prox.map(function(e){return evCard(e,admin)}).join(''):'<div class="empty-note">Nenhuma sessão marcada.</div>');
+  return h;
+}
+function diaModal(day,admin,pid){
+  var r=avResumo(day),evs=evDo(day),meu=pid?avGet(pid,day):null;
+  var h='<div class="small muted">'+esc(DSEM[fromYmd(day).getDay()])+'</div>';
+  if(pid){
+    h+='<div class="agpick">'+Object.keys(AVST).map(function(k){
+      return '<button class="btn sm'+(meu&&meu.st===k?' on':'')+'" data-act="ag-set" data-id="'+day+'" data-st="'+k+'" style="border-color:'+AVST[k][1]+'">'+AVST[k][0]+'</button>';
+    }).join('')+'<button class="btn sm" data-act="ag-set" data-id="'+day+'" data-st="">Limpar</button></div>';
+  }
+  h+='<div class="aglist">';
+  ['ok','talvez','no','sem'].forEach(function(k){
+    var nomes=k==='sem'?r.sem:r[k];
+    if(!nomes.length)return;
+    var rot=k==='sem'?['Não respondeu','#6f776e']:AVST[k];
+    h+='<div class="agrow"><span class="pill" style="border-color:'+rot[1]+';color:'+rot[1]+'">'+rot[0]+' · '+nomes.length+'</span><span class="small">'+esc(nomes.join(', '))+'</span></div>';
+  });
+  h+='</div>';
+  if(evs.length)h+='<div class="aglist">'+evs.map(function(e){return evCard(e,admin)}).join('')+'</div>';
+  if(admin)h+='<div class="row"><button class="btn primary" data-act="ev-new" data-id="'+day+'">'+ic('plus')+'Marcar sessão neste dia</button></div>';
+  setModal(modalWrap(diaBr(day),h));
+}
+function evForm(e,day){
+  var x=e||{id:'',day:day||hoje(),hora:'20:00',title:'Sessão',note:'',state:'marcada'};
+  setModal(modalWrap(e?'Editar sessão':'Marcar sessão',
+    '<form class="stack" data-form="evento" data-id="'+(e?e.id:'')+'">'+
+    '<div class="two">'+field('evday','Dia','<input class="in" id="evday" name="day" type="date" value="'+esc(x.day)+'" required>')+
+    field('evhora','Hora','<input class="in" id="evhora" name="hora" maxlength="10" value="'+esc(x.hora)+'" placeholder="20:00">')+'</div>'+
+    field('evtit','Título','<input class="in" id="evtit" name="title" maxlength="60" value="'+esc(x.title)+'" placeholder="Sessão 7 — Las Vegas">')+
+    field('evnote','Aviso para os jogadores','<textarea class="in" id="evnote" name="note" maxlength="400">'+esc(x.note)+'</textarea>','Aparece junto da sessão na agenda de todo mundo.')+
+    field('evst','Situação',sel('state',Object.keys(EVST).map(function(k){return [k,EVST[k][0]]}),x.state))+
+    '<div class="row"><button class="btn primary" type="submit">Salvar</button><button type="button" class="btn" data-act="close">Cancelar</button></div></form>'));
+}
+function rapidoForm(){
+  setModal(modalWrap('Preencher vários dias',
+    '<form class="stack" data-form="ag-rapido">'+
+    field('rst','Marcar como',sel('st',[['ok','Disponível'],['talvez','Talvez'],['no','Não posso'],['','Limpar']],'ok'))+
+    field('rp','Em quais dias',sel('pad',[
+      ['todos','Todos os dias do mês'],
+      ['alt','Dia sim, dia não'],
+      ['semana','De segunda a sexta'],
+      ['fds','Só sábados e domingos'],
+      ['0','Todo domingo'],['1','Toda segunda'],['2','Toda terça'],['3','Toda quarta'],
+      ['4','Toda quinta'],['5','Toda sexta'],['6','Todo sábado']],'todos'))+
+    field('rd','A partir de',sel('de',[['hoje','Hoje'],['mes','Começo do mês']],'hoje'),'Vale para o mês que está aberto no calendário: '+mesTit(agMes())+'.')+
+    '<div class="row"><button class="btn primary" type="submit">Aplicar</button><button type="button" class="btn" data-act="close">Cancelar</button></div></form>'));
+}
+
 function avalPanel(p){
   var k=kl(p);
   var h='<section class="panel aval"><div class="strip"><span>'+ic('star')+'Avaliação do Projeto</span><span class="r">Atualizado pelo Mestre</span></div><div class="avb">';
@@ -1866,7 +2064,7 @@ function playerScreen(pid){
   var bag=V.items.filter(function(x){return x.kind!=='registro'}),recs=V.items.filter(function(x){return x.kind==='registro'});
   if(ui.tab==='mensagens'&&ui.chan)markRead(pid,'out',ui.chan);
   var unread=V.letters.filter(function(l){return dirOf(l)==='out'&&!l.read}).length;
-  var nav=navBtn('tab','ficha','Ficha','id',ui.tab==='ficha')+navBtn('tab','mochila','Mochila','bag',ui.tab==='mochila')+navBtn('tab','registros','Registros','file',ui.tab==='registros')+navBtn('tab','diario','Diário','book',ui.tab==='diario')+navBtn('tab','mensagens','Mensagens','mail',ui.tab==='mensagens',unread)+navBtn('tab','trofeus','Troféus','star',ui.tab==='trofeus')+navBtn('tab','mapa','Mapa','map',ui.tab==='mapa')+navBtn('tab','noticias','Notícias','news',ui.tab==='noticias',newsNew())+navBtn('tab','atos','Atos','atos',ui.tab==='atos');
+  var nav=navBtn('tab','ficha','Ficha','id',ui.tab==='ficha')+navBtn('tab','mochila','Mochila','bag',ui.tab==='mochila')+navBtn('tab','registros','Registros','file',ui.tab==='registros')+navBtn('tab','diario','Diário','book',ui.tab==='diario')+navBtn('tab','mensagens','Mensagens','mail',ui.tab==='mensagens',unread)+navBtn('tab','trofeus','Troféus','star',ui.tab==='trofeus')+navBtn('tab','mapa','Mapa','map',ui.tab==='mapa')+navBtn('tab','noticias','Notícias','news',ui.tab==='noticias',newsNew())+navBtn('tab','atos','Atos','atos',ui.tab==='atos')+navBtn('tab','agenda','Agenda','cal',ui.tab==='agenda');
   var eb='// Operador · '+m.name+' · OP-'+m.num;
   var h='';
   if(ui.viewAs)h+='<div class="banner"><span>Modo Mestre: você está vendo como <strong>'+esc(m.name)+'</strong>.</span><button class="btn sm" data-act="exit-view">Voltar ao painel</button></div>';
@@ -1902,6 +2100,9 @@ function playerScreen(pid){
     h+=newsView();
   }else if(ui.tab==='atos'){
     h+=atosView();
+  }else if(ui.tab==='agenda'){
+    h+='<div class="ph-chat">'+pagehead(eb,'Agenda','Marque os dias em que você pode jogar. O Mestre vê o conjunto e escolhe a data.','')+'</div>';
+    h+=agendaView(pid,false);
   }else{
     h+='<div class="ph-chat">'+pagehead(eb,'Mensagens',ui.chan?'Conversa reservada. Só você e quem está do outro lado leem isto.':'Suas conversas. Cada contato tem a sua.','')+'</div>';
     h+='<div class="chat solo open"><div class="pane"><div class="chead"><button class="btn sm backb" data-act="tab" data-id="ficha">'+ic('out')+'<span class="lbl2">Voltar</span></button><div class="gr"><strong>'+esc(ui.chan||'Contatos')+'</strong><div class="small muted">'+(ui.chan?'Canal reservado':'Toque em um contato para abrir')+'</div></div></div>'+(ui.chan?chatPanel(pid,false):chanList(pid,false))+'</div></div>';
@@ -1912,12 +2113,12 @@ function playerScreen(pid){
 function adminScreen(){
   if(ui.adm==='chat'){if(!ui.chat||!pl(ui.chat))ui.chat=S.players.length?S.players[0].id:null;if(ui.chat&&ui.chan)markRead(ui.chat,'in')}
   var unIn=S.letters.filter(function(l){return dirOf(l)==='in'&&!l.read}).length;
-  var nav=navBtn('adm','jogadores','Operadores','people',ui.adm==='jogadores')+navBtn('adm','cofre','Cofre do Mestre','vault',ui.adm==='cofre')+navBtn('adm','chat','Mensagens','mail',ui.adm==='chat',unIn)+navBtn('adm','trofeus','Troféus','star',ui.adm==='trofeus')+navBtn('adm','registro','Registro','log',ui.adm==='registro')+navBtn('adm','mapa','Mapa','map',ui.adm==='mapa')+navBtn('adm','noticias','Notícias','news',ui.adm==='noticias')+navBtn('adm','atos','Atos','atos',ui.adm==='atos');
+  var nav=navBtn('adm','jogadores','Operadores','people',ui.adm==='jogadores')+navBtn('adm','cofre','Cofre do Mestre','vault',ui.adm==='cofre')+navBtn('adm','chat','Mensagens','mail',ui.adm==='chat',unIn)+navBtn('adm','trofeus','Troféus','star',ui.adm==='trofeus')+navBtn('adm','registro','Registro','log',ui.adm==='registro')+navBtn('adm','mapa','Mapa','map',ui.adm==='mapa')+navBtn('adm','noticias','Notícias','news',ui.adm==='noticias')+navBtn('adm','atos','Atos','atos',ui.adm==='atos')+navBtn('adm','agenda','Agenda','cal',ui.adm==='agenda');
   var c=camp();
   var dt='<div class="metaset"><div class="datebox"><label class="lbl" for="gdate">Linha do tempo da campanha</label><div class="row" style="flex-wrap:nowrap"><input class="in" id="gdate" data-meta="date" value="'+esc(S.meta.date)+'" style="width:160px"><span class="calic">'+ic('cal')+'</span></div></div>'+
     '<div class="datebox"><label class="lbl" for="ses">Sessão de hoje</label><div class="row" style="flex-wrap:nowrap;align-items:center;gap:8px"><input class="in" id="ses" type="number" min="0" max="999" data-meta="ses" value="'+c.cur+'" style="width:76px"><span class="small muted">de</span><input class="in" id="tot" type="number" min="1" max="999" data-meta="tot" value="'+c.tot+'" style="width:76px"></div></div></div>';
-  var h=(ui.adm==='mapa'||ui.adm==='noticias'||ui.adm==='atos')?'':'<div class="ph-chat">'+pagehead('// Acesso total','Painel do Mestre','Você vê tudo. Nenhum jogador vê o que é de outro jogador ou o que é seu.',dt)+'</div>';
-  h+=ui.adm==='jogadores'?admPlayers():ui.adm==='cofre'?admVault():ui.adm==='chat'?admChat():ui.adm==='trofeus'?admTrof():ui.adm==='mapa'?muralView():ui.adm==='noticias'?admNews():ui.adm==='atos'?admAtos():admLog();
+  var h=(ui.adm==='mapa'||ui.adm==='noticias'||ui.adm==='atos'||ui.adm==='agenda')?'':'<div class="ph-chat">'+pagehead('// Acesso total','Painel do Mestre','Você vê tudo. Nenhum jogador vê o que é de outro jogador ou o que é seu.',dt)+'</div>';
+  h+=ui.adm==='jogadores'?admPlayers():ui.adm==='cofre'?admVault():ui.adm==='chat'?admChat():ui.adm==='trofeus'?admTrof():ui.adm==='mapa'?muralView():ui.adm==='noticias'?admNews():ui.adm==='atos'?admAtos():ui.adm==='agenda'?agendaView(null,true):admLog();
   return layout(nav,h,ui.adm==='mapa'?'wide':false,campBar(),ADML[ui.adm]);
 }
 function comHtml(x){
@@ -2941,7 +3142,23 @@ document.addEventListener('click',function(e){
   if(a==='edit-note'){var n=S.notes.filter(function(x){return x.id===id})[0];if(n&&n.owner===me())noteForm(n);return}
   if(a==='del-note'){var n2=S.notes.filter(function(x){return x.id===id})[0];if(n2&&n2.owner===me()){S.notes=S.notes.filter(function(x){return x.id!==id});save();setModal(null);render();toast('Anotação apagada.')}return}
   /* ações do Mestre */
+  if(a==='ag-mes'){ui.agm=id;render();return}
+  if(a==='ag-dia'){diaModal(id,isAdm(),meId());return}
+  if(a==='ag-set'){
+    var pm=meId();if(!pm)return;
+    avSet(pm,id,t.getAttribute('data-st')||'');
+    if(save()){render();diaModal(id,isAdm(),pm)}
+    return}
+  if(a==='ag-rapido'){rapidoForm();return}
   if(a==='chan'){ui.chan=id;render();return}
+  if(a==='ev-new'){evForm(null,id||null);return}
+  if(a==='ev-edit'){evForm(ev(id));return}
+  if(a==='ev-del'){
+    var e0=ev(id);if(!e0)return;
+    S.events=S.events.filter(function(x){return x.id!==id});
+    addLog('Sessão de '+diaCurto(e0.day)+' excluída da agenda.');
+    if(save()){setModal(null);render();toast('Sessão excluída.')}
+    return}
   if(a==='chan-back'){ui.chan=null;render();return}
   if(!ui.user||ui.user.role!=='admin'||ui.viewAs)return;
   if(a==='new-player'){profileForm(null,true);return}
@@ -3409,6 +3626,36 @@ document.addEventListener('submit',function(e){
     mPut('mural-itens',mid,mo2);MB.sel=mid;setModal(null);render();
     return;
   }
+  if(kind==='ag-rapido'){
+    var pm2=meId();if(!pm2)return;
+    var st2=String(fd.get('st')||''),pad=String(fd.get('pad')||'todos'),de=String(fd.get('de')||'hoje');
+    var ym2=agMes(),ds=diasDoMes(ym2).filter(Boolean),corte=de==='hoje'?hoje():'0000-00-00',n=0,alt=0;
+    ds.forEach(function(d){
+      if(d<corte)return;
+      var w=fromYmd(d).getDay(),vai=false;
+      if(pad==='todos')vai=true;
+      else if(pad==='alt'){vai=(alt%2===0);alt++}
+      else if(pad==='semana')vai=(w>=1&&w<=5);
+      else if(pad==='fds')vai=(w===0||w===6);
+      else vai=(w===+pad);
+      if(vai){avSet(pm2,d,st2);n++}
+    });
+    if(save()){setModal(null);render();toast(st2?n+' dia(s) marcados.':n+' dia(s) limpos.')}
+    return}
+  if(kind==='evento'){
+    if(!isAdm())return;
+    var dia=String(fd.get('day')||'').slice(0,10);
+    if(!dia){err('Escolha o dia.');return}
+    var vals={day:dia,hora:String(fd.get('hora')||'').trim(),title:String(fd.get('title')||'').trim()||'Sessão',
+              note:String(fd.get('note')||'').trim(),state:String(fd.get('state')||'marcada')};
+    S.events=S.events||[];
+    var alvo=id?ev(id):null;
+    if(alvo){for(var kk in vals)alvo[kk]=vals[kk]}
+    else{vals.id=uid('ev');vals.ts=Date.now();S.events.push(vals)}
+    S.events.sort(function(a,b){return a.day<b.day?-1:1});
+    addLog((alvo?'Sessão atualizada':'Sessão marcada')+' para '+diaCurto(dia)+(vals.hora?' às '+vals.hora:'')+'.');
+    if(save()){setModal(null);render();toast(alvo?'Sessão atualizada.':'Sessão marcada.')}
+    return}
   if(kind==='chan-novo'){
     var cn=String(fd.get('cn')||'').trim();if(!cn){err('Dê um nome ao contato.');return}
     ui.chan=cn;ui.chanIcon=String(fd.get('ci')||'people');setModal(null);render();return}
