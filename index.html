@@ -820,10 +820,156 @@ function put(o,x,y,z){o.position.set(x||0,y||0,z||0);return o}
 
 var ESTILO={
   padrao:{},
-  simbionte:{color:0x15090b,accent:0x8e1b16,osso:0xe9e3d5,blades:true,tendrils:6,eyes:true,rough:.42}
+  simbionte:{color:0x1a0c0e,accent:0x8e1b16,osso:0xeae4d6,veia:0x6e1310}
 };
+function cone(r,h,seg,m){return new T.Mesh(new T.ConeGeometry(r,h,seg||10),m)}
+function esc3(o,x,y,z){o.scale.set(x,y,z);return o}
+
+function garra(m,comp,curva){
+  var G=new T.Group();
+  var h1=comp*0.52,h2=comp*0.48;
+  var b1=cyl(0.95,1.3,h1,m);put(b1,0,-h1/2,0);b1.rotation.x=curva*0.5;G.add(b1);
+  var jz=Math.sin(curva*0.5)*h1,jy=-Math.cos(curva*0.5)*h1;
+  var jo=ball(0.95,m);put(jo,0,jy,jz);G.add(jo);
+  var p2=cone(0.95,h2,8,m);
+  put(p2,0,jy-Math.cos(curva*1.6)*h2/2,jz+Math.sin(curva*1.6)*h2/2);
+  p2.rotation.x=Math.PI+curva*1.6;G.add(p2);
+  return G;
+}
+function tentaculo(m,segs,passo,curva,raio){
+  var G=new T.Group(),px=0,py=0,ang=0;
+  for(var i=0;i<segs;i++){
+    var t=i/segs, r=raio*(1-t*0.88);
+    var sg=cyl(Math.max(r*0.82,0.12),Math.max(r,0.14),passo*1.08,m);
+    ang+=curva*(0.55+t*1.5);
+    px+=Math.sin(ang)*passo;py+=Math.cos(ang)*passo;
+    put(sg,px,py,0);sg.rotation.z=-ang;G.add(sg);
+    var no=ball(r*0.98,m);put(no,px,py,0);G.add(no);
+  }
+  return G;
+}
+function veia(m,x,y,z,comp,ang,gira){
+  var v=cyl(0.2,0.3,comp,m);put(v,x,y,z);v.rotation.z=ang||0;v.rotation.x=gira||0;return v;
+}
+
+function buildSimbionte(opt){
+  var E=ESTILO.simbionte;
+  var M=mat(opt.color||E.color,.44), D=mat(E.accent,.5), OS=mat(E.osso,.5), V=mat(E.veia,.38);
+  var g=new T.Group();
+  var base=box(44,2.4,44,D);put(base,0,1.2,0);base.receiveShadow=true;g.add(base);
+  var lip=box(38,1,38,M);put(lip,0,2.9,0);g.add(lip);
+
+  function perna(sx){
+    var L=new T.Group();
+    var pe=box(10.5,4.6,14,M);put(pe,0,6,2.6);L.add(pe);
+    for(var d=-1;d<=1;d++){
+      var gr=garra(OS,3.4,0.22);gr.position.set(d*3.3,6.4,8.2);gr.rotation.x=-1.0;L.add(gr);
+    }
+    var tor=ball(3.1,D);put(tor,0,9.6,0);L.add(tor);
+    var pant=esc3(ball(5.2,M),.92,1.25,1);put(pant,0,16.2,-1.1);L.add(pant);
+    var canela=cyl(4.1,5,12,M);put(canela,0,15.8,.6);L.add(canela);
+    var joe=esc3(ball(4.7,D),1,.85,1);put(joe,0,22.2,.8);L.add(joe);
+    var coxa=esc3(ball(6.3,M),.95,1.15,1.05);put(coxa,0,28.6,0);L.add(coxa);
+    L.add(veia(V,sx*3.4,28,4.6,10,0.1,0));
+    L.add(veia(V,sx*2.1,16,4,8,-0.12,0));
+    L.position.x=sx*7.3;
+    return L;
+  }
+  g.add(perna(-1));g.add(perna(1));
+
+  var quadril=esc3(ball(10.6,M),1,.72,.78);put(quadril,0,38.8,0);g.add(quadril);
+  var cinta=box(17.4,3.4,11.6,D);put(cinta,0,43.8,0);g.add(cinta);
+
+  var abd=esc3(ball(9.4,M),1,.8,.8);put(abd,0,50.2,0);g.add(abd);
+  for(var li=0;li<3;li++){
+    for(var co=-1;co<=1;co+=2){
+      var gom=esc3(ball(2.5,M),1,.78,.8);put(gom,co*2.7,47.4+li*3.1,6.1-li*0.5);g.add(gom);
+    }
+  }
+  var peito=esc3(ball(12.2,M),1.05,.82,.85);put(peito,0,60.6,0);g.add(peito);
+  for(var pc=-1;pc<=1;pc+=2){
+    var pei=esc3(ball(5.4,M),1.05,.82,.78);put(pei,pc*5.2,61.4,5.6);g.add(pei);
+    g.add(veia(V,pc*6.6,59,7.4,9,pc*0.28,0.25));
+    g.add(veia(V,pc*3.2,55.5,8.2,7,pc*-0.2,0.3));
+  }
+  var esterno=cyl(0.5,0.6,11,D);put(esterno,0,59.5,8.1);g.add(esterno);
+
+  function trapezio(sx){
+    var t=cone(5.6,11,10,M);put(t,sx*6.6,66.2,-0.6);
+    t.rotation.z=sx*0.72;t.rotation.x=-0.12;
+    return t;
+  }
+  g.add(trapezio(-1));g.add(trapezio(1));
+
+  function braco(sx){
+    var A=new T.Group();
+    var del=esc3(ball(6.4,M),1,1.02,1);put(del,0,64.2,0);A.add(del);
+    var bic=esc3(ball(4.9,M),.95,1.35,.95);put(bic,0,56.4,.4);A.add(bic);
+    var cot=esc3(ball(3.9,D),1,.9,1);put(cot,0,50.4,0);A.add(cot);
+    var ant=cyl(3.1,4.1,11.5,M);put(ant,0,44.2,0);A.add(ant);
+    A.add(veia(V,sx*3.4,56,3.2,9,0.06,0.2));
+    A.add(veia(V,sx*3,44.5,3,8,-0.05,0.2));
+    var mao=esc3(ball(3.6,M),1.15,.9,1.05);put(mao,0,37.4,.8);A.add(mao);
+    for(var d2=-1;d2<=1;d2++){
+      var gr2=garra(OS,6.2,0.26);
+      gr2.position.set(d2*2.2,35.4,1.4);
+      gr2.rotation.y=d2*0.3;
+      A.add(gr2);
+    }
+    var pol=garra(OS,4.6,0.3);pol.position.set(sx*3.2,36.6,1);
+    pol.rotation.y=sx*0.9;A.add(pol);
+    A.position.x=sx*13.2;
+    A.rotation.z=sx*-0.1;
+    return A;
+  }
+  g.add(braco(-1));g.add(braco(1));
+
+  var pesc=cyl(4.4,5.2,5,M);put(pesc,0,68.6,0);g.add(pesc);
+  g.add(veia(V,-1.6,68.4,4,5,0.1,0.1));
+  g.add(veia(V,1.6,68.4,4,5,-0.1,0.1));
+
+  var cab=esc3(ball(13.4,M),1,1.1,1.05);put(cab,0,83.4,0);g.add(cab);
+  var maxila=esc3(ball(10.2,M),1,.62,.95);put(maxila,0,76.4,1.8);g.add(maxila);
+  for(var vc=-1;vc<=1;vc+=2){
+    g.add(veia(V,vc*6.4,89.5,8.4,8,vc*0.4,0.45));
+  }
+  var escuro=mat(0x2d0708,.65);
+  var vao=esc3(ball(8.2,M),1,.54,.86);put(vao,0,78.6,5.4);vao.material=escuro;g.add(vao);
+  var labio=esc3(ball(8.4,M),1.02,.44,.96);put(labio,0,81.8,4.4);g.add(labio);
+  var queixo=esc3(ball(8,M),1,.48,.92);put(queixo,0,75.2,4);g.add(queixo);
+  for(var di=0;di<9;di++){
+    var fx=(di-4)*1.6, red=Math.abs(fx)/7;
+    var prof=12.9-red*red*4;
+    var dcima=cone(0.8-red*0.18,3.5-red*1.1,7,OS);
+    put(dcima,fx,80.2,prof);dcima.rotation.x=Math.PI+0.16;g.add(dcima);
+    var dbaixo=cone(0.74-red*0.16,3-red*0.9,7,OS);
+    put(dbaixo,fx+0.8,76.9,prof-0.7);dbaixo.rotation.x=-0.16;g.add(dbaixo);
+  }
+  for(var ox=-1;ox<=1;ox+=2){
+    var olho=new T.Mesh(new T.BoxGeometry(7.4,3.4,2.2),OS);
+    put(olho,ox*5.2,87.4,12.4);olho.rotation.z=ox*0.48;olho.rotation.x=-0.22;g.add(olho);
+  }
+
+  var qtd=4;
+  for(var ti=0;ti<qtd;ti++){
+    var par=Math.floor(ti/2), lado=(ti%2?1:-1);
+    var tt=tentaculo(D,14,2.7,0.1+par*0.03,2.9-par*0.5);
+    tt.position.set(lado*(7.5+par*3),59+par*4,-9-par*2);
+    tt.scale.x=lado;
+    tt.rotation.z=0.34+par*0.2;
+    tt.rotation.y=-0.42;
+    tt.rotation.x=-0.2;
+    g.add(tt);
+  }
+
+  g.traverse(function(o){if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+  base.castShadow=false;
+  return g;
+}
+
 function buildFigure(opt){
   opt=opt||{};
+  if(opt.style==='simbionte')return buildSimbionte(opt);
   var E=ESTILO[opt.style]||ESTILO.padrao;
   var cor=opt.color||E.color||SKIN;
   var M=mat(cor,opt.rough||E.rough),D=mat(E.accent||0xeae7dc,E.accent?.5:.8);
