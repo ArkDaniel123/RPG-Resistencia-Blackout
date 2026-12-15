@@ -818,9 +818,16 @@ function cyl(rt,rb,h,m){return new T.Mesh(new T.CylinderGeometry(rt,rb,h,22),m)}
 function ball(r,m){return new T.Mesh(new T.SphereGeometry(r,28,20),m)}
 function put(o,x,y,z){o.position.set(x||0,y||0,z||0);return o}
 
+var ESTILO={
+  padrao:{},
+  simbionte:{color:0x15090b,accent:0x8e1b16,osso:0xe9e3d5,blades:true,tendrils:6,eyes:true,rough:.42}
+};
 function buildFigure(opt){
   opt=opt||{};
-  var M=mat(opt.color||SKIN,opt.rough),D=mat(0xeae7dc,.8);
+  var E=ESTILO[opt.style]||ESTILO.padrao;
+  var cor=opt.color||E.color||SKIN;
+  var M=mat(cor,opt.rough||E.rough),D=mat(E.accent||0xeae7dc,E.accent?.5:.8);
+  var OS=mat(E.osso||0xeae7dc,.55);
   var g=new T.Group();
   var base=box(44,2.4,44,D);put(base,0,1.2,0);base.receiveShadow=true;g.add(base);
   var lip=box(38,1,38,M);put(lip,0,2.9,0);g.add(lip);
@@ -845,8 +852,14 @@ function buildFigure(opt){
     var sh=ball(5.7,M);sh.scale.set(1,.93,1);put(sh,0,63.8,0);A.add(sh);
     var ua=cyl(3.9,3.6,11,M);put(ua,0,56.8,0);A.add(ua);
     var el=ball(3.7,D);put(el,0,50.8,0);A.add(el);
-    var fa=cyl(3.5,3.2,10.5,M);put(fa,0,44.8,0);A.add(fa);
-    var hd=box(6,7.4,5.2,M);put(hd,0,38,0);A.add(hd);
+    if(E.blades){
+      var bl=new T.Mesh(new T.ConeGeometry(3.4,21,4),OS);
+      bl.rotation.x=Math.PI;put(bl,0,38.5,1.2);A.add(bl);
+      var gu=cyl(3.6,3.1,4,D);put(gu,0,47.6,0);A.add(gu);
+    }else{
+      var fa=cyl(3.5,3.2,10.5,M);put(fa,0,44.8,0);A.add(fa);
+      var hd=box(6,7.4,5.2,M);put(hd,0,38,0);A.add(hd);
+    }
     A.position.x=sx*12.8;
     A.rotation.z=sx*-0.08;
     return A;
@@ -854,6 +867,32 @@ function buildFigure(opt){
   g.add(arm(-1));g.add(arm(1));
   var neck=cyl(3.9,4.2,3.4,D);put(neck,0,67.2,0);g.add(neck);
   var head=ball(17.2,M);head.scale.set(1.02,1.05,.97);put(head,0,84.6,.4);g.add(head);
+  if(E.eyes){
+    [-1,1].forEach(function(sx){
+      var ey=new T.Mesh(new T.BoxGeometry(7.6,3.4,1.4),OS);
+      put(ey,sx*6.2,87.4,16.2);ey.rotation.z=sx*0.42;ey.rotation.x=-0.12;g.add(ey);
+    });
+    var ar=box(13,1.6,1.2,D);put(ar,0,78.4,16.6);g.add(ar);
+  }
+  if(E.tendrils){
+    for(var ti=0;ti<E.tendrils;ti++){
+      var par=Math.floor(ti/2), lado=(ti%2?1:-1);
+      var alturaT=63+par*3, curva=0.13+par*0.05, giro=0.42+par*0.26;
+      var Tg=new T.Group(),px=0,py=0,ang=0;
+      for(var sgi=0;sgi<8;sgi++){
+        var r0=2.3-sgi*0.25, seg=cyl(Math.max(r0-0.25,0.16),Math.max(r0,0.3),5,D);
+        ang+=curva;
+        px+=Math.sin(ang)*4.1;py+=Math.cos(ang)*4.1;
+        put(seg,px,py,0);seg.rotation.z=-ang;Tg.add(seg);
+      }
+      Tg.position.set(lado*10,alturaT,-9);
+      Tg.scale.x=lado;
+      Tg.rotation.z=giro;
+      Tg.rotation.y=-0.55;
+      Tg.rotation.x=-0.18;
+      g.add(Tg);
+    }
+  }
   g.traverse(function(o){if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
   base.castShadow=false;
   return g;
@@ -928,13 +967,13 @@ function dispose(){
   try{cur.rend.dispose()}catch(e){}
   cur=null;
 }
-function thumb(w,h,spin){
+function thumb(w,h,spin,opt){
   var cv=document.createElement('canvas');cv.width=w;cv.height=h;
   var r=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true});
   r.setPixelRatio(1);r.setSize(w,h,false);
   r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.outputColorSpace=T.SRGBColorSpace;
   var S=makeScene(w,h);
-  var fig=buildFigure({});fig.rotation.y=spin||-0.42;S.sc.add(fig);
+  var fig=buildFigure(opt||{});fig.rotation.y=spin||-0.42;S.sc.add(fig);
   r.render(S.sc,S.cam);
   var url=cv.toDataURL('image/png');
   S.sc.traverse(function(o){if(o.isMesh){o.geometry.dispose();o.material.dispose()}});
@@ -1974,14 +2013,17 @@ var TFIG=null,tdrag=null;
 function trofList(){return (S.trof&&S.trof.length)?S.trof:TROFD}
 function trofWho(tid){return S.players.filter(function(p){return (p.trof||[]).indexOf(tid)>-1})}
 function trofOf(id){var L=trofList(),i;for(i=0;i<L.length;i++)if(L[i].id===id)return L[i];return null}
-function figThumb(){
-  if(TFIG)return TFIG;
-  try{if(window.TROF&&window.THREE)TFIG=TROF.thumb(300,380,-0.38)}catch(e){TFIG=null}
-  return TFIG;
+var TFIGS={};
+function figThumb(est){
+  est=est||'padrao';
+  if(TFIGS[est]!==undefined)return TFIGS[est];
+  try{TFIGS[est]=(window.TROF&&window.THREE)?TROF.thumb(300,380,-0.38,{style:est}):null}catch(e){TFIGS[est]=null}
+  return TFIGS[est];
 }
 function figCard(t,th,has){
   if(t.img&&has)return '<img class="fig propria" alt="" src="'+esc(t.img)+'">';
-  return th?'<img class="fig" alt="" src="'+th+'">':'<span class="fig"></span>';
+  var u=(has&&t.fig)?figThumb(t.fig):th;
+  return u?'<img class="fig" alt="" src="'+u+'">':'<span class="fig"></span>';
 }
 function trofView(pid){
   var p=pl(pid),got=(p&&p.trof)||[],L=trofList();
@@ -2012,14 +2054,14 @@ function trofModal(t,has,who){
     '<p>'+esc(t.d)+'</p>'+
     (who?'<div class="how">'+ic('people')+'<span><b>Com quem está:</b> '+(who.length?esc(who.map(function(x){return x.name}).join(', ')):'ninguém ainda')+'</span></div>':'')+'</div>';
   setModal(modalWrap(has?'Troféu conquistado':'Troféu',b));
-  if(!t.img)mountFig();
+  if(!t.img)mountFig(t.fig);
 }
-function mountFig(){
+function mountFig(est){
   var c=document.getElementById('fig3d');
   if(!c||!window.TROF||!window.THREE)return;
   var st=c.parentNode.getBoundingClientRect();
   c.width=Math.max(220,Math.round(st.width));c.height=Math.max(220,Math.round(st.height));
-  try{TROF.mount(c,{auto:true,spin:-0.38})}catch(e){}
+  try{TROF.mount(c,{auto:true,spin:-0.38,style:est||'padrao'})}catch(e){}
 }
 function introScreen(p,again){
   var h='<div class="intro"><div class="icard">';
@@ -3099,7 +3141,9 @@ document.addEventListener('click',function(e){
         inp2('tn'+i,'n'+i,x.n,'maxlength="40" placeholder="Nome"')+
         '<textarea class="in" name="d'+i+'" maxlength="300" placeholder="Descrição">'+esc(x.d)+'</textarea>'+
         inp2('th'+i,'h'+i,x.how,'maxlength="140" placeholder="Como se conquista"')+
-        inp2('ti'+i,'i'+i,x.img||'','maxlength="400" placeholder="Endereço da figura (deixe em branco para usar o boneco padrão)"')+'</div>';
+        '<div class="two">'+
+        sel('f'+i,[['padrao','Boneco padrão'],['simbionte','Simbionte (lâminas e tentáculos)']],x.fig||'padrao')+
+        inp2('ti'+i,'i'+i,x.img||'','maxlength="400" placeholder="Ou cole o endereço de uma imagem"')+'</div></div>';
     });
     setModal(modalWrap('Editar os 10 troféus',b+'<button class="btn primary" type="submit">Salvar lista</button></form>'));
     return;
@@ -3614,7 +3658,8 @@ document.addEventListener('submit',function(e){
   if(kind==='trof'){
     var NL=trofList().map(function(x,i){
       var im=fd.get('i'+i);im=(im===null||im===undefined)?(x.img||''):String(im).trim();
-      return {id:x.id,n:String(fd.get('n'+i)||x.n).trim()||x.n,d:String(fd.get('d'+i)||'').trim(),how:String(fd.get('h'+i)||'').trim(),img:im||null};
+      var fg=fd.get('f'+i);fg=(fg===null||fg===undefined)?(x.fig||'padrao'):String(fg);
+      return {id:x.id,n:String(fd.get('n'+i)||x.n).trim()||x.n,d:String(fd.get('d'+i)||'').trim(),how:String(fd.get('h'+i)||'').trim(),img:im||null,fig:fg};
     });
     S.trof=NL;
     if(save()){setModal(null);render();toast('Lista de troféus salva.')}
