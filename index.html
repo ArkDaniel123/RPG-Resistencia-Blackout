@@ -448,6 +448,9 @@ button.ph{border:0;padding:0;cursor:zoom-in;display:block;width:100%}
 .tprog .bar{flex:1;min-width:160px;height:10px;background:#0a110b;border:1px solid var(--line2);overflow:hidden}
 .tprog .bar i{display:block;height:100%;background:linear-gradient(90deg,#8a6a1e,var(--amber))}
 .tprog b{font:700 17px var(--display);color:var(--amber);letter-spacing:.05em}
+.fstage.glb{display:grid;place-items:center;padding:0;overflow:hidden}
+.fstage.glb model-viewer{display:block;width:100%;height:100%;background:transparent}
+.fstage.glb img{max-width:100%;max-height:100%;object-fit:contain}
 .fstage.img{display:grid;place-items:center;padding:10px}
 .fstage.img img{max-width:100%;max-height:100%;object-fit:contain}
 .tcard .fig.propria{object-fit:contain;background:none}
@@ -2209,14 +2212,46 @@ function trofView(pid){
   h+=uniqGrid(false);
   return h;
 }
+var MV_SRC='https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js';
+var mvEstado=0;
+function mvCarrega(cb){
+  if(mvEstado===2)return cb(true);
+  if(mvEstado===3)return cb(false);
+  if(mvEstado===1){setTimeout(function(){mvCarrega(cb)},300);return}
+  mvEstado=1;
+  var sc=document.createElement('script');
+  sc.type='module';sc.src=MV_SRC;
+  sc.onload=function(){mvEstado=2;cb(true)};
+  sc.onerror=function(){mvEstado=3;cb(false)};
+  document.head.appendChild(sc);
+  setTimeout(function(){if(mvEstado===1){mvEstado=3;cb(false)}},9000);
+}
+function montaGlb(url,poster){
+  var cx=document.getElementById('glbbox');
+  if(!cx)return;
+  mvCarrega(function(ok){
+    var c2=document.getElementById('glbbox');
+    if(!c2)return;
+    if(!ok){
+      c2.innerHTML=poster?'<img alt="" src="'+esc(poster)+'">':'<span class="small muted">Não foi possível carregar o modelo 3D agora.</span>';
+      return;
+    }
+    c2.innerHTML='<model-viewer src="'+esc(url)+'" alt="" camera-controls auto-rotate '+
+      'auto-rotate-delay="700" rotation-per-second="18deg" interaction-prompt="none" '+
+      'shadow-intensity="0.9" exposure="1.05" environment-image="neutral" '+
+      (poster?'poster="'+esc(poster)+'" ':'')+'style="width:100%;height:100%;--poster-color:transparent"></model-viewer>';
+  });
+}
 function trofModal(t,has,who){
-  var b=(t.img?'<div class="fstage img"><img alt="" src="'+esc(t.img)+'"></div>':'<div class="fstage"><canvas id="fig3d"></canvas><span class="hintr">Arraste para girar</span></div>')+
+  var b=(t.glb?'<div class="fstage glb" id="glbbox"><span class="small muted">Carregando o modelo…</span></div>'
+        :t.img?'<div class="fstage img"><img alt="" src="'+esc(t.img)+'"></div>'
+        :'<div class="fstage"><canvas id="fig3d"></canvas><span class="hintr">Arraste para girar</span></div>')+
     '<div class="fmeta"><h3>'+esc(t.n)+'</h3>'+
     '<div class="how">'+ic('star')+'<span><b>Como se conquista:</b> '+esc(t.how)+'</span></div>'+
     '<p>'+esc(t.d)+'</p>'+
     (who?'<div class="how">'+ic('people')+'<span><b>Com quem está:</b> '+(who.length?esc(who.map(function(x){return x.name}).join(', ')):'ninguém ainda')+'</span></div>':'')+'</div>';
   setModal(modalWrap(has?'Troféu conquistado':'Troféu',b));
-  if(!t.img)mountFig(t.fig);
+  if(t.glb)montaGlb(t.glb,t.img);else if(!t.img)mountFig(t.fig);
 }
 function mountFig(est){
   var c=document.getElementById('fig3d');
@@ -3305,7 +3340,8 @@ document.addEventListener('click',function(e){
         inp2('th'+i,'h'+i,x.how,'maxlength="140" placeholder="Como se conquista"')+
         '<div class="two">'+
         sel('f'+i,[['padrao','Boneco padrão'],['simbionte','Simbionte (lâminas e tentáculos)']],x.fig||'padrao')+
-        inp2('ti'+i,'i'+i,x.img||'','maxlength="400" placeholder="Ou cole o endereço de uma imagem"')+'</div></div>';
+        inp2('ti'+i,'i'+i,x.img||'','maxlength="400" placeholder="Imagem (também serve de capa do modelo)"')+'</div>'+
+        inp2('tg'+i,'g'+i,x.glb||'','maxlength="400" placeholder="Modelo 3D .glb — tem prioridade sobre os dois acima"')+'</div>';
     });
     setModal(modalWrap('Editar os 10 troféus',b+'<button class="btn primary" type="submit">Salvar lista</button></form>'));
     return;
@@ -3821,7 +3857,8 @@ document.addEventListener('submit',function(e){
     var NL=trofList().map(function(x,i){
       var im=fd.get('i'+i);im=(im===null||im===undefined)?(x.img||''):String(im).trim();
       var fg=fd.get('f'+i);fg=(fg===null||fg===undefined)?(x.fig||'padrao'):String(fg);
-      return {id:x.id,n:String(fd.get('n'+i)||x.n).trim()||x.n,d:String(fd.get('d'+i)||'').trim(),how:String(fd.get('h'+i)||'').trim(),img:im||null,fig:fg};
+      var gb=fd.get('g'+i);gb=(gb===null||gb===undefined)?(x.glb||''):String(gb).trim();
+      return {id:x.id,n:String(fd.get('n'+i)||x.n).trim()||x.n,d:String(fd.get('d'+i)||'').trim(),how:String(fd.get('h'+i)||'').trim(),img:im||null,glb:gb||null,fig:fg};
     });
     S.trof=NL;
     if(save()){setModal(null);render();toast('Lista de troféus salva.')}
