@@ -928,26 +928,42 @@ function buildSimbionte(opt){
   g.add(veia(V,-1.6,68.4,4,5,0.1,0.1));
   g.add(veia(V,1.6,68.4,4,5,-0.1,0.1));
 
-  var cab=esc3(ball(13.4,M),1,1.1,1.05);put(cab,0,83.4,0);g.add(cab);
-  var maxila=esc3(ball(10.2,M),1,.62,.95);put(maxila,0,76.4,1.8);g.add(maxila);
+  var cab=esc3(ball(12.6,M),.92,1.06,1.16);put(cab,0,83.8,-1.6);g.add(cab);
+  var nuca=esc3(ball(10.4,M),.86,.88,1.1);put(nuca,0,86.4,-7.4);g.add(nuca);
+  var cume=esc3(ball(9.2,M),.3,.5,1.25);put(cume,0,93.2,-2.4);g.add(cume);
+  var maxila=esc3(ball(9.6,M),.94,.6,.98);put(maxila,0,76.6,1.6);g.add(maxila);
   for(var vc=-1;vc<=1;vc+=2){
-    g.add(veia(V,vc*6.4,89.5,8.4,8,vc*0.4,0.45));
+    g.add(veia(V,vc*5.6,90.4,6.6,9,vc*0.38,0.5));
+    g.add(veia(V,vc*8.2,85.6,2.4,7,vc*0.2,0.1));
+    var cresta=cone(1.5,4.2,5,M);put(cresta,vc*7.8,91.6,0.6);
+    cresta.rotation.z=vc*0.7;cresta.rotation.x=-0.5;g.add(cresta);
   }
   var escuro=mat(0x2d0708,.65);
   var vao=esc3(ball(8.2,M),1,.54,.86);put(vao,0,78.6,5.4);vao.material=escuro;g.add(vao);
   var labio=esc3(ball(8.4,M),1.02,.44,.96);put(labio,0,81.8,4.4);g.add(labio);
   var queixo=esc3(ball(8,M),1,.48,.92);put(queixo,0,75.2,4);g.add(queixo);
-  for(var di=0;di<9;di++){
-    var fx=(di-4)*1.6, red=Math.abs(fx)/7;
-    var prof=12.9-red*red*4;
-    var dcima=cone(0.8-red*0.18,3.5-red*1.1,7,OS);
-    put(dcima,fx,80.2,prof);dcima.rotation.x=Math.PI+0.16;g.add(dcima);
-    var dbaixo=cone(0.74-red*0.16,3-red*0.9,7,OS);
-    put(dbaixo,fx+0.8,76.9,prof-0.7);dbaixo.rotation.x=-0.16;g.add(dbaixo);
+  var gengiva=esc3(ball(8,OS),.98,.16,.9);put(gengiva,0,80.4,4.6);gengiva.material=mat(0x5a1012,.6);g.add(gengiva);
+  var gengiva2=esc3(ball(7.6,OS),.96,.15,.88);put(gengiva2,0,76.8,4.2);gengiva2.material=mat(0x5a1012,.6);g.add(gengiva2);
+  for(var di=0;di<11;di++){
+    var fx=(di-5)*1.42, red=Math.abs(fx)/7.2;
+    var prof=12.6-red*red*4.4;
+    var canino=(di===3||di===7);
+    var dcima=cone((canino?1.05:0.76)-red*0.14,(canino?5.2:3.4)-red*1.1,7,OS);
+    put(dcima,fx,80.1,prof);dcima.rotation.x=Math.PI+0.14;dcima.rotation.z=fx*0.02;g.add(dcima);
+    var canino2=(di===2||di===8);
+    var dbaixo=cone((canino2?0.98:0.7)-red*0.12,(canino2?4.6:2.9)-red*0.9,7,OS);
+    put(dbaixo,fx+0.7,76.9,prof-0.6);dbaixo.rotation.x=-0.14;g.add(dbaixo);
   }
+  var brilho=new T.MeshStandardMaterial({color:0xfff3df,roughness:.3,metalness:0,emissive:0x6a5a3a,emissiveIntensity:.55});
   for(var ox=-1;ox<=1;ox+=2){
-    var olho=new T.Mesh(new T.BoxGeometry(7.4,3.4,2.2),OS);
-    put(olho,ox*5.2,87.4,12.4);olho.rotation.z=ox*0.48;olho.rotation.x=-0.22;g.add(olho);
+    var orb=esc3(ball(5,M),1.05,.8,.5);put(orb,ox*5.2,87.2,9.2);orb.material=escuro;
+    orb.rotation.z=ox*0.5;g.add(orb);
+    var e1=new T.Mesh(new T.BoxGeometry(8.2,3.2,1.6),brilho);
+    put(e1,ox*5.4,87.4,11.6);e1.rotation.z=ox*0.5;e1.rotation.x=-0.2;g.add(e1);
+    var e2=new T.Mesh(new T.BoxGeometry(3.4,1.5,1.5),brilho);
+    put(e2,ox*1.9,85.6,12);e2.rotation.z=ox*0.5;e2.rotation.x=-0.2;g.add(e2);
+    var crista=box(7.6,1.4,2,M);put(crista,ox*5.2,89.5,10.6);
+    crista.rotation.z=ox*0.5;crista.rotation.x=-0.2;g.add(crista);
   }
 
   var qtd=4;
