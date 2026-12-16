@@ -147,7 +147,7 @@ alter table mural_links enable row level security;
 drop policy if exists p_sel on players;
 create policy p_sel on players for select to authenticated using (true);
 drop policy if exists p_ins on players;
-create policy p_ins on players for insert to authenticated with check (id = auth.uid());
+create policy p_ins on players for insert to authenticated with check ((id = auth.uid()) or is_master());
 drop policy if exists p_upd on players;
 create policy p_upd on players for update to authenticated
   using (id = auth.uid() or is_master()) with check (id = auth.uid() or is_master());

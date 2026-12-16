@@ -1174,7 +1174,7 @@ var ELEMENTS=['Fogo (Pirocinese)','Água (Hidrocinese)','Terra (Geocinese)','Ar 
 function elemOpts(){return [['','Nenhum']].concat(ELEMENTS.map(function(e){return [e,e]}))}
 var ROLES={'c-comando':'Comando','c-oficial':'Oficial','c-operador':'Operador','c-seguranca':'Segurança','c-pesquisador':'Pesquisador','c-engenheiro':'Engenheiro','c-medico':'Médico','c-analista':'Analista','c-ti':'T.I. / Dados','c-logistica':'Logística'};
 var ICON_GROUPS=[
-  ['Básicos',[['blade','Lâmina'],['vial','Frasco'],['doc','Documento'],['key','Chave'],['tape','Fita'],['chip','Chip'],['map','Mapa'],['badge','Crachá'],['folder','Pasta'],['gun','Arma'],['box','Caixa']]],
+  ['Básicos',[['blade','Lâmina'],['vial','Frasco'],['doc','Documento'],['key','Chave'],['tape','Fita'],['chip','Chip'],['map','Mapa'],['badge','Crachá'],['folder','Pasta'],['gun','Arma'],['granada','Granada'],['box','Caixa']]],
   ['Equipamento',[['e-armamento','Armamento'],['e-municao','Munição'],['e-colete','Colete'],['e-capacete','Capacete'],['e-mascara','Máscara de gás'],['e-radio','Rádio'],['e-visao','Visão noturna'],['e-camera','Câmera'],['e-drone','Drone'],['e-satelite','Satélite']]],
   ['Documentos',[['t-ficha','Ficha pessoal'],['t-relatorio','Relatório'],['t-imagem','Imagem'],['t-video','Vídeo'],['t-audio','Áudio'],['t-comunicacao','Comunicação'],['t-autorizacao','Autorização'],['t-projeto','Projeto']]],
   ['Locais da base',[['a-hangar','Hangar'],['a-comunicacao','Comunicação'],['a-laboratorio','Laboratório'],['a-enfermaria','Enfermaria'],['a-celas','Celas'],['a-armazenamento','Armazenamento'],['a-combustivel','Combustível'],['a-energia','Energia'],['a-perimetro','Perímetro'],['a-bunker','Bunker']]],
@@ -1199,10 +1199,11 @@ var ICONS={
   badge:'<rect x="6" y="3" width="12" height="18" rx="2"/><circle cx="12" cy="10" r="2.5"/><path d="M8.5 16.5c.8-2 6.2-2 7 0"/>',
   folder:'<path d="M3 7h6l2 2h10v10H3z"/>',
   gun:'<path d="M3 9h13l2 2h3v3h-6l-1 4H8l1-4H3z"/>',
+  granada:'<circle cx="12" cy="15" r="5.5"/><path d="M10 9.8V7h4v2.8"/><path d="M14.3 7.3h2.6v6.2"/><circle cx="7.6" cy="5.4" r="1.9"/><path d="M9.5 5.9 11.4 6.8"/><path d="M7 15h10M12 9.6v10.9"/>',
   box:'<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>',
   unknown:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>'
 };
-var ICON_NAMES={blade:'Lâmina',vial:'Frasco',doc:'Documento',key:'Chave',tape:'Fita',chip:'Chip',map:'Mapa',badge:'Crachá',folder:'Pasta',gun:'Arma',box:'Caixa'};
+var ICON_NAMES={blade:'Lâmina',vial:'Frasco',doc:'Documento',key:'Chave',tape:'Fita',chip:'Chip',map:'Mapa',badge:'Crachá',folder:'Pasta',gun:'Arma',granada:'Granada',box:'Caixa'};
 
 /* ---------- utilidades ---------- */
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
