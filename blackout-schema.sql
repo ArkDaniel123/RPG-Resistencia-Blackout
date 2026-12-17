@@ -46,6 +46,7 @@ create table if not exists items (
   partial    text default '',
   full_text  text default '',
   img        text,
+  imgs       jsonb not null default '[]'::jsonb,
   doc        jsonb,
   locks      jsonb default '[]'::jsonb,
   shared     jsonb not null default '[]'::jsonb,

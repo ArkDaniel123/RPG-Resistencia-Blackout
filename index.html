@@ -349,6 +349,11 @@ button.ph{border:0;padding:0;cursor:zoom-in;display:block;width:100%}
 .imgbtn{display:block;border:1px solid var(--line2);padding:0;background:none;cursor:zoom-in;width:100%}
 .imgbtn img{display:block;width:100%;max-height:300px;object-fit:cover}
 .imgbtn.blur{cursor:default}.imgbtn.blur img{filter:blur(9px) grayscale(.6)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-top:6px}
+.galb{border:1px solid var(--line2);padding:0;background:none;cursor:zoom-in;display:block;text-align:left}
+.galb img{display:block;width:100%;height:74px;object-fit:cover}
+.galb.blur{cursor:default}.galb.blur img{filter:blur(6px) grayscale(.6)}
+.galb span{display:block;font:10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);padding:3px 5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @keyframes reveal{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 .fresh{animation:reveal .9s steps(24,end)}
 .msg{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--dim);padding:12px 14px;cursor:pointer;text-align:left;width:100%}
@@ -1427,8 +1432,8 @@ function badMail(e){var m=(e&&(e.message||e.msg||e.error_description))||'';retur
 /* ---- linha <-> objeto ---- */
 function toPlayer(r){return {id:r.id,username:r.username,name:r.name,age:r.age||'',photo:r.photo||null,bio:r.bio||'',activity:r.activity||'',status:r.status||'Trabalhando',wanted:r.wanted||0,num:r.num||'',hue:r.hue||0,access:r.access||1,role:r.role||'',doses:r.doses||0,skills:r.skills||[],claims:r.claims||[],power:r.main_skill||'',elem:r.element||'',klass:r.klass||'E',stats:r.stats||{},trof:r.trof||[],intro:!!r.intro,active:r.active!==false,master:!!r.is_master}}
 function fromPlayer(p){return {id:p.id,username:p.username,name:p.name,age:String(p.age||''),photo:p.photo||null,bio:p.bio||'',activity:p.activity||'',status:p.status||'Trabalhando',wanted:+p.wanted||0,num:p.num||'',hue:+p.hue||0,access:+p.access||1,role:p.role||'',doses:+p.doses||0,skills:p.skills||[],claims:p.claims||[],main_skill:p.power||'',element:p.elem||'',klass:p.klass||'E',stats:p.stats||{},trof:p.trof||[],intro:!!p.intro,active:p.active!==false,is_master:!!p.master}}
-function toItem(r){return {id:r.id,owner:r.owner||'vault',origin:r.origin||'mestre',by:r.by_name||'',name:r.name,kind:r.kind||'item',cat:r.cat||'documento',icon:r.icon||'doc',grp:r.grp||'outros',stage:r.stage||1,rumor:r.rumor||'',partial:r.partial||'',full:r.full_text||'',img:r.img||null,doc:r.doc||null,shared:r.shared||[],locks:r.locks||[]}}
-function fromItem(x){return {id:x.id,owner:(x.owner==='vault'||!x.owner)?null:x.owner,origin:x.origin||'mestre',by_name:x.by||'',name:x.name,kind:x.kind,cat:x.cat,icon:x.icon,grp:x.grp||'outros',stage:+x.stage||1,rumor:x.rumor||'',partial:x.partial||'',full_text:x.full||'',img:x.img||null,doc:x.doc||null,shared:x.shared||[],locks:x.locks||[]}}
+function toItem(r){return {id:r.id,owner:r.owner||'vault',origin:r.origin||'mestre',by:r.by_name||'',name:r.name,kind:r.kind||'item',cat:r.cat||'documento',icon:r.icon||'doc',grp:r.grp||'outros',imgs:r.imgs||[],stage:r.stage||1,rumor:r.rumor||'',partial:r.partial||'',full:r.full_text||'',img:r.img||null,doc:r.doc||null,shared:r.shared||[],locks:r.locks||[]}}
+function fromItem(x){return {id:x.id,owner:(x.owner==='vault'||!x.owner)?null:x.owner,origin:x.origin||'mestre',by_name:x.by||'',name:x.name,kind:x.kind,cat:x.cat,icon:x.icon,grp:x.grp||'outros',imgs:x.imgs||[],stage:+x.stage||1,rumor:x.rumor||'',partial:x.partial||'',full_text:x.full||'',img:x.img||null,doc:x.doc||null,shared:x.shared||[],locks:x.locks||[]}}
 function toLetter(r){return {id:r.id,to:r.to_player,dir:r.dir||'out',from:r.from_name||'',chan:r.chan||'Mestre',cicon:r.cicon||'vault',kind:'secreta',title:r.title||'',body:r.body||'',img:r.img||null,att:r.att||null,read:!!r.read,ts:Number(r.ts)||0}}
 function fromLetter(l){return {id:l.id,to_player:l.to,dir:l.dir||'out',from_name:l.from||'',chan:l.chan||'Mestre',cicon:l.cicon||'vault',title:l.title||'',body:l.body||'',img:l.img||null,att:l.att||null,read:!!l.read,ts:l.ts||Date.now()}}
 function toUniq(r){return {id:r.id,ord:Number(r.ord)||0,name:r.name||'',img:r.img||null,diff:r.diff||'maxima',descr:r.descr||'',effect:r.effect||'',loc:r.loc||'',bearer:r.bearer||'',holder:r.holder||'',ts:Number(r.ts)||0}}
@@ -1969,6 +1974,20 @@ function contentFor(item){
   if(item.stage===2)return redacted(item.partial);
   return plain(item.full);
 }
+function parseImgs(v){
+  if(!v)return [];
+  if(typeof v==='string')return v.split('\n').map(function(l){return l.trim()}).filter(Boolean).map(function(l){var i=l.indexOf('|');return i<0?{u:l,c:''}:{u:l.slice(0,i).trim(),c:l.slice(i+1).trim()}}).filter(function(o){return o.u});
+  return (v||[]).map(function(o){return typeof o==='string'?{u:o,c:''}:{u:(o&&o.u)||'',c:(o&&o.c)||''}}).filter(function(o){return o.u});
+}
+function imgsText(v){return parseImgs(v).map(function(o){return o.c?o.u+' | '+o.c:o.u}).join('\n')}
+function galeria(item){
+  var g=parseImgs(item.imgs);
+  if(!g.length||item.stage<1)return '';
+  var blur=item.stage===1;
+  return '<div class="gal">'+g.map(function(o,i){
+    return '<button type="button" class="galb'+(blur?' blur':'')+'" '+(blur?'disabled':'data-act="zoom" data-ref="g:'+item.id+':'+i+'"')+' aria-label="'+(blur?'Imagem ainda borrada':esc(o.c||'Ampliar imagem'))+'"><img alt="" src="'+esc(o.u)+'">'+(o.c&&!blur?'<span>'+esc(o.c)+'</span>':'')+'</button>';
+  }).join('')+'</div>';
+}
 function imgBlock(item,ref,fresh){
   if(!item.img||item.stage<1)return '';
   var blur=item.stage===1;
@@ -2494,6 +2513,7 @@ function setModal(html){var m=document.getElementById('modal');ui.pend={};ui.cro
 function imgOf(ref){
   var k=ref.split(':'),id=k[1],o;
   if(k[0]==='i'){o=it(id);return o?{src:o.img,cap:o.name}:null}
+  if(k[0]==='g'){o=it(id);if(!o)return null;var gi=parseImgs(o.imgs)[Number(k[2])||0];return gi?{src:gi.u,cap:gi.c||o.name}:null}
   if(k[0]==='n'){o=S.notes.filter(function(x){return x.id===id})[0];return o?{src:o.img,cap:o.title}:null}
   if(k[0]==='l'){o=S.letters.filter(function(x){return x.id===id})[0];if(!o)return null;var la=attOf(o);return {src:la&&la.t==='img'?la.d:null,cap:o.title||'Anexo da mensagem'}}
   if(k[0]==='p'){o=pl(id);return o?{src:o.photo,cap:o.name}:null}
@@ -2503,6 +2523,7 @@ function canSeeRef(ref){
   var k=ref.split(':'),id=k[1],pid=me();
   if(ui.user&&ui.user.role==='admin'&&!ui.viewAs)return true;
   if(k[0]==='i'){var i=it(id);return !!i&&temItem(i,pid)&&i.stage>=2}
+  if(k[0]==='g'){var ig=it(id);return !!ig&&temItem(ig,pid)&&ig.stage>=2}
   if(k[0]==='n'){var n=S.notes.filter(function(x){return x.id===id})[0];return !!n&&n.owner===pid}
   if(k[0]==='l'){var l=S.letters.filter(function(x){return x.id===id})[0];return !!l&&l.to===pid}
   if(k[0]==='p')return id===pid;
@@ -2517,7 +2538,7 @@ function itemModalPlayer(itemId){
   var own=isOwn(item,pid);
   var b='<div class="row"><span class="tag s'+item.stage+'">'+STAGES[item.stage]+'</span>'+(item.kind==='registro'?'<span class="tag">'+(CATS[item.cat]||'Registro')+'</span>':'')+(own?'<span class="tag own">Criado por você</span>':'')+'</div>';
   var ib=imgBlock(item,'i:'+item.id,fresh),dx='<div class="docbox'+(fresh?' fresh':'')+'">'+contentFor(item)+'</div>';
-  b+=ib?'<div class="media">'+ib+dx+'</div>':dx;
+  b+=ib?'<div class="media">'+ib+galeria(item)+dx+'</div>':galeria(item)+dx;
   b+=docBlock(item);
   if(fresh)b+='<div class="row lh">'+sp('s-liberado',30)+'<strong>Informação liberada</strong></div>';
   if(lock){
@@ -2595,6 +2616,7 @@ function itemForm(item,ownerId){
     field('grp','Pasta do cofre',sel('grp',GRPS.map(function(g){return [g[0],g[1]]}),x.grp||'outros'),'Onde esta ficha fica guardada no Cofre do Mestre.')+
     field('stage','Estágio atual',sel('stage',STAGES.map(function(s,i){return [i,s]}),x.stage))+
     imgField('img',x.img,'Imagem da ficha (aparece borrada no Rumor e nítida no Parcial)')+
+    field('imgs','Imagens extras','<textarea class="in" id="imgs" name="imgs" rows="3">'+esc(imgsText(x.imgs))+'</textarea>','Uma por linha, no formato endereco | legenda. Aparecem em galeria embaixo da imagem principal.')+
     docField(x.doc,'Ficha em texto (.txt)','O mesmo conteúdo em texto, para o jogador ler, copiar e resumir. Aparece a partir do Parcial, junto com a imagem nítida.')+
     field('rumor','Texto de Rumor','<textarea class="in" id="rumor" name="rumor">'+esc(x.rumor)+'</textarea>','O que o jogador lê quando só ouviu falar.')+
     field('partial','Texto Parcial','<textarea class="in" id="partial" name="partial">'+esc(x.partial)+'</textarea>','Use [[assim]] para os trechos que ficam censurados.')+
@@ -3932,7 +3954,7 @@ document.addEventListener('submit',function(e){
   if(kind==='item'){
     var inm=String(fd.get('name')||'').trim();if(!inm){err('Informe o nome do item.');return}
     var cur=id?it(id):null;
-    var vals2={name:inm,kind:fd.get('kind'),cat:fd.get('cat'),icon:fd.get('icon'),grp:String(fd.get('grp')||'outros'),img:pendImg('img',cur?cur.img:null),doc:pendDoc(cur?cur.doc:null),stage:Number(fd.get('stage'))||0,rumor:fd.get('rumor'),partial:fd.get('partial'),full:fd.get('full'),locks:parseLocks(fd)};
+    var vals2={name:inm,kind:fd.get('kind'),cat:fd.get('cat'),icon:fd.get('icon'),grp:String(fd.get('grp')||'outros'),img:pendImg('img',cur?cur.img:null),imgs:parseImgs(String(fd.get('imgs')||'')),doc:pendDoc(cur?cur.doc:null),stage:Number(fd.get('stage'))||0,rumor:fd.get('rumor'),partial:fd.get('partial'),full:fd.get('full'),locks:parseLocks(fd)};
     if(cur){Object.keys(vals2).forEach(function(k){cur[k]=vals2[k]});addLog('Item "'+cur.name+'" editado.')}
     else{var owner=f.getAttribute('data-owner')||'vault';var ni2={id:uid('i'),owner:owner,origin:'mestre'};Object.keys(vals2).forEach(function(k){ni2[k]=vals2[k]});S.items.push(ni2);addLog('Item "'+ni2.name+'" criado'+(owner==='vault'?' no cofre.':' para '+pl(owner).name+'.'))}
     if(save()){setModal(null);render();toast('Item salvo.')}return;
