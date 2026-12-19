@@ -349,7 +349,7 @@ button.ph{border:0;padding:0;cursor:zoom-in;display:block;width:100%}
 .imgbtn{display:block;border:1px solid var(--line2);padding:0;background:none;cursor:zoom-in;width:100%}
 .imgbtn img{display:block;width:100%;max-height:300px;object-fit:cover}
 .imgbtn.blur{cursor:default}.imgbtn.blur img{filter:blur(9px) grayscale(.6)}
-.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-top:6px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-top:6px;grid-column:1/-1;min-width:0}
 .galb{border:1px solid var(--line2);padding:0;background:none;cursor:zoom-in;display:block;text-align:left}
 .galb img{display:block;width:100%;height:74px;object-fit:cover}
 .galb.blur{cursor:default}.galb.blur img{filter:blur(6px) grayscale(.6)}
@@ -2539,7 +2539,7 @@ function itemModalPlayer(itemId){
   var own=isOwn(item,pid);
   var b='<div class="row"><span class="tag s'+item.stage+'">'+STAGES[item.stage]+'</span>'+(item.kind==='registro'?'<span class="tag">'+(CATS[item.cat]||'Registro')+'</span>':'')+(own?'<span class="tag own">Criado por você</span>':'')+'</div>';
   var ib=imgBlock(item,'i:'+item.id,fresh),dx='<div class="docbox'+(fresh?' fresh':'')+'">'+contentFor(item)+'</div>';
-  b+=ib?'<div class="media">'+ib+galeria(item)+dx+'</div>':galeria(item)+dx;
+  b+=ib?'<div class="media">'+ib+dx+galeria(item)+'</div>':galeria(item)+dx;
   b+=docBlock(item);
   if(fresh)b+='<div class="row lh">'+sp('s-liberado',30)+'<strong>Informação liberada</strong></div>';
   if(lock){
